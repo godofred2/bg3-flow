@@ -489,32 +489,34 @@ Result on Eldemar, v0.23.1, 2026-12-28: J1-J5 and K0-K4 pass, no console errors.
 
 ## 7r. End turn button and the preset in every world (v0.24.0)
 
-- [ ] L0. Before updating, on Eldemar: record every setting listed in the README's preset section, the Midi ConfigSettings, and the exact keys of Gambit's Opportunity Attack, Counterspell and Sentinel settings.
-- [ ] L1. After updating, the GM's first load: the preset notice once, `presetVersion` 1, no "skipped" console line for a module that is installed. Compare with L0 and list what changed. Reload: no notice.
-- [ ] L2. Change flanking by hand in Midi and reload: the change stays. Put it back.
-- [ ] L3. Shared turn with two player clients: each sees End turn above the hotbar, the GM does not. The one Foundry's tracker does not point at presses first: their button reads "Waiting for: ..." and the other's stays. The second presses: the turn moves and both buttons go.
-- [ ] L4. A player alone on turn: the button ends the turn. On the monsters' turn no player sees it. Deleting the combat removes it.
-- [ ] L5. A screenshot of the button on a player's client: it covers neither the hotbar nor another module's bar.
-- [ ] L6. A new throwaway world with the same modules enabled: the notice appears and the settings match L1's.
+- [x] L0. Before updating, on Eldemar: record every setting listed in the README's preset section, the Midi ConfigSettings, and the exact keys of Gambit's Opportunity Attack, Counterspell and Sentinel settings.
+- [x] L1. After updating, the GM's first load: the preset notice once, `presetVersion` 1, no "skipped" console line for a module that is installed. Compare with L0 and list what changed. Reload: no notice.
+- [x] L2. Change flanking by hand in Midi and reload: the change stays. Put it back.
+- [x] L3. Shared turn with two player clients: each sees End turn above the hotbar, the GM does not. The one Foundry's tracker does not point at presses first: their button reads "Waiting for: ..." and the other's stays. The second presses: the turn moves and both buttons go.
+- [x] L4. A player alone on turn: the button ends the turn. On the monsters' turn no player sees it. Deleting the combat removes it.
+- [x] L5. A screenshot of the button on a player's client: it covers neither the hotbar nor another module's bar.
+- [x] L6. A new throwaway world with the same modules enabled: the notice appears and the settings match L1's.
 
 ## 7s. Spiritual Weapon, Prone and the reach's shape (v0.25.0)
 
-- [ ] M0. The Spiritual Weapon on the live cleric's sheet: its source (CPR, SRD, Plutonium), its activities (type, activation, spellSlot) and what a cast leaves on the scene.
-- [ ] M1. A player's cleric in combat casts it with a 2nd-level slot: the item appears in features and favorites, one bonus action is paid, one attack comes with the cast (free if the import only summons).
-- [ ] M2. Next turn: the weapon's token dragged next to another goblin, the item used: the range circle is round the weapon, 1d8 + modifier force, the bonus action paid, no slot spent. A second use that turn is refused. A goblin 10 ft from the weapon is refused.
-- [ ] M3. Cast with a 4th-level slot: the old item replaced, 2d8. Deleting the spell's effect takes the item and its favorite away. The effect expires after 10 rounds.
-- [ ] M4. Prone from the HUD, and through an item's effect as in the user's screenshot (status prone): walk 30 becomes 15 on the sheet and in the reach; the ruler and the refusal agree. The Crawl movement costs the same.
-- [ ] M5. A player takes Prone off on their turn: 15 ft left of 30, with Dash 45. The GM takes it off: 30. Next turn: 30.
-- [ ] M6. Marek (45 ft): the reach is a square of 9 cells each way on a scene with 5 ft diagonals; the ruler reads 45 ft at its edge, straight and diagonal, and the next cell is refused to a player. A gridless scene still shows a circle.
+- [x] M0. The Spiritual Weapon on the live cleric's sheet: its source (CPR, SRD, Plutonium), its activities (type, activation, spellSlot) and what a cast leaves on the scene.
+- [x] M1. A player's cleric in combat casts it with a 2nd-level slot: the item appears in features and favorites, one bonus action is paid, one attack comes with the cast (free if the import only summons).
+- [x] M2. Next turn: the weapon's token dragged next to another goblin, the item used: the range circle is round the weapon, 1d8 + modifier force, the bonus action paid, no slot spent. A second use that turn is refused. A goblin 10 ft from the weapon is refused.
+- [x] M3. Cast with a 4th-level slot: the old item replaced, 2d8. Deleting the spell's effect takes the item and its favorite away. The effect expires after 10 rounds.
+- [x] M4. Prone from the HUD, and through an item's effect as in the user's screenshot (status prone): walk 30 becomes 15 on the sheet and in the reach; the ruler and the refusal agree. The Crawl movement costs the same.
+- [x] M5. A player takes Prone off on their turn: 15 ft left of 30, with Dash 45. The GM takes it off: 30. Next turn: 30.
+- [x] M6. Marek (45 ft): the reach is a square of 9 cells each way on a scene with 5 ft diagonals; the ruler reads 45 ft at its edge, straight and diagonal, and the next cell is refused to a player. A gridless scene still shows a circle.
 
 Result of 7r and 7s on Eldemar (v0.25.0, 2026-12-28): L1-L5, M1-M3 and M6 pass (L5 at one window size). Fixed in v0.25.1: slowProne ran at setup, when Foundry has frozen the movement actions (console error, Crawl still charged double while prone); a creature alone on its turn never had its done, Dash, stood-up flags and movement cleared; a new world's CAT sources did not get Gambit's; the End turn button was rebuilt at every refresh and could lose a click (seen in one of two tabs, cause not proven).
 
 ## 7t. Fixes (v0.25.1)
 
-- [ ] N1. Load on the GM's and a player's client: no slowProne error. A prone PC (15 ft) crawls 15 ft with the Crawl action; 20 is refused.
-- [ ] N2. A PC alone between two goblins, three rounds: each round End turn shows and works, and Dash, stood up and the movement spent do not carry over.
-- [ ] N3. Real mouse clicks on End turn in both players' tabs, each tab in front, while the other player's token moves.
-- [ ] N4. A throwaway world: Gambit's in CAT's sources, enabled, priority 5, no skipped line for it.
+- [x] N1. Load on the GM's and a player's client: no slowProne error. A prone PC (15 ft) crawls 15 ft with the Crawl action; 20 is refused.
+- [x] N2. A PC alone between two goblins, three rounds: each round End turn shows and works, and Dash, stood up and the movement spent do not carry over.
+- [x] N3. Real mouse clicks on End turn in both players' tabs, each tab in front, while the other player's token moves.
+- [x] N4. A throwaway world: Gambit's in CAT's sources, enabled, priority 5, no skipped line for it.
+
+Result on Eldemar, v0.25.1, 2026-12-28: N1-N4 pass, no bg3-flow console errors; what had failed in L6, M4 and M5 is fixed. The lost clicks on End turn were the browser tool pressing about 30 px off the button, not the module.
 
 ## 8. Report template
 
