@@ -469,21 +469,23 @@ Result of the diagnosis on Eldemar (v0.22.1, 2026-12-27; CAT 0.1.7, CPR 2.1.7, M
 
 ## 7p. The DM's word on attack rolls (v0.23.0)
 
-- [ ] J1. As the GM, right-click the Fighter: a scales button on the left column; a player's HUD of the same token has none. Pick Disadvantage; Player1 attacks a flanked or prone goblin (advantage by the rules): 2d20kl, one disadvantage, the tooltip names "DM". The next attack is by the rules again and the button is no longer lit.
-- [ ] J2. Straight roll on an attacker with advantage: one d20. Advantage on one with disadvantage: 2d20kh.
-- [ ] J3. By the rules with bonus `-2`, then `1d4`, "every attack until removed" ticked: each attack adds it (the card shows the term) until By the rules with the field empty.
-- [ ] J4. Advantage on a goblin on the autopilot: its attack rolls 2d20kh. No console errors on either client.
-- [ ] J5. A thrown Handaxe with Advantage set: dnd5e's dialog opens; say which button is the default and what each one rolls.
+- [x] J1. As the GM, right-click the Fighter: a scales button on the left column; a player's HUD of the same token has none. Pick Disadvantage; Player1 attacks a flanked or prone goblin (advantage by the rules): 2d20kl, one disadvantage, the tooltip names "DM". The next attack is by the rules again and the button is no longer lit.
+- [x] J2. Straight roll on an attacker with advantage: one d20. Advantage on one with disadvantage: 2d20kh.
+- [x] J3. By the rules with bonus `-2`, then `1d4`, "every attack until removed" ticked: each attack adds it (the card shows the term) until By the rules with the field empty.
+- [x] J4. Advantage on a goblin on the autopilot: its attack rolls 2d20kh. No console errors on either client.
+- [x] J5. A thrown Handaxe with Advantage set: dnd5e's dialog opens; say which button is the default and what each one rolls.
 
 ## 7q. Conditions put by spells and features (v0.23.1)
 
 Midi's *Apply condition rules* reaches only effects of type "condition" (the token HUD's); a stun from an item's effect (CPR's Stunning Strike) had the status and none of its rules. v0.23.1 adds them at creation. Effects already on a creature stay as they were: put them again.
 
-- [ ] K0. Eldemar's Midi settings: optionalRulesEnabled, optionalRules.conditionRules, optionalRules.invisAdvantage, optionalRules.nearbyFoe.
-- [ ] K1. Stunned from the token HUD on a goblin: a melee attack from an adjacent, unblinded PC in bright light rolls 2d20kh. Report the effect's type and system.changes, and the attack tooltip's advantage and disadvantage reasons.
-- [ ] K2. Stunned from an item's effect (Stunning Strike, or any feature whose effect has the status): same roll; the effect's type is "base" and its changes include flags.midi-qol.grants.advantage.attack.all and the two failed saves.
-- [ ] K3. Restrained from an item (Web, Entangle or the cube): attacks against it at advantage, its own at disadvantage; removing the effect removes both.
-- [ ] K4. A ranged attack on a stunned goblin with another foe within 5 ft of the shooter: one d20 (they cancel), as the rules have it.
+- [x] K0. Eldemar's Midi settings: optionalRulesEnabled, optionalRules.conditionRules, optionalRules.invisAdvantage, optionalRules.nearbyFoe.
+- [x] K1. Stunned from the token HUD on a goblin: a melee attack from an adjacent, unblinded PC in bright light rolls 2d20kh. Report the effect's type and system.changes, and the attack tooltip's advantage and disadvantage reasons.
+- [x] K2. Stunned from an item's effect (Stunning Strike, or any feature whose effect has the status): same roll; the effect's type is "base" and its changes include flags.midi-qol.grants.advantage.attack.all and the two failed saves.
+- [x] K3. Restrained from an item (Web, Entangle or the cube): attacks against it at advantage, its own at disadvantage; removing the effect removes both.
+- [x] K4. A ranged attack on a stunned goblin with another foe within 5 ft of the shooter: one d20 (they cancel), as the rules have it.
+
+Result on Eldemar, v0.23.1, 2026-12-28: J1-J5 and K0-K4 pass, no console errors. K0 found optionalRulesEnabled and conditionRules off: the preset was pressed and left applied, and that was enough to explain the report "Stunned gave no advantage". In K2 and K3 Midi also put its own "condition" effect beside the item's one, so with the rule on both carry the rules. J2: a straight roll's tooltip still lists the ADV reasons and has no "DM" entry.
 
 ## 8. Report template
 
