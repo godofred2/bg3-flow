@@ -529,9 +529,11 @@ Result on Eldemar, v0.26.0, 2026-12-28: R1-R4 pass, no console errors (the gobli
 
 ## 7v. Incapacitated monsters (v0.26.1)
 
-- [ ] T1. A goblin on the autopilot, adjacent to a PC, Stunned from the HUD: no move, no attack, a whisper to the GM that it loses its turn, the turn passes by itself. The same with Incapacitated, Paralyzed and Unconscious, and with a "base" effect with stunned alone.
-- [ ] T2. Two goblins sharing the turn, one stunned: the other plays. The stun removed: the next turn is normal.
-- [ ] T3. A prone goblin with only its Scimitar, a PC 25 ft away: it stands up and walks 15 ft at most without a Dash.
+- [x] T1. A goblin on the autopilot, adjacent to a PC, Stunned from the HUD: no move, no attack, a whisper to the GM that it loses its turn, the turn passes by itself. The same with Incapacitated, Paralyzed and Unconscious, and with a "base" effect with stunned alone.
+- [x] T2. Two goblins sharing the turn, one stunned: the other plays. The stun removed: the next turn is normal.
+- [x] T3. A prone goblin with only its Scimitar, a PC 25 ft away: it stands up and walks 15 ft at most without a Dash.
+
+Result on Eldemar, v0.26.1, 2026-12-28: T1-T3 pass, no bg3-flow console errors. Taking Unconscious off in the HUD leaves the Prone that came with it: the monster gets up on its next turn.
 
 ## 8. Report template
 
