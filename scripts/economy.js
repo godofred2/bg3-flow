@@ -18,8 +18,13 @@ export function allowanceOf(actor) {
   return { attacks: levels >= 20 ? 4 : levels >= 11 ? 3 : 2 };
 }
 
+/** This very turn of the running combat ("" outside one). */
+export const turnStamp = () => { const c = game.combat; return c?.started ? `${c.id ?? ""}:${c.round}:${c.turn}` : ""; };
+
 /** What a use costs: "attack" (an action-type attack; "bonus" in dnd5e's off-hand mode), "action", "bonus" or "free". */
 export function costOf(activity, { attackMode } = {}) {
+  const free = activity?.item?.flags?.[MODULE_ID]?.freeOn;
+  if (free && free === turnStamp()) return "free"; // the attack that comes with casting Spiritual Weapon (spiritual.js)
   const type = activity?.activation?.type;
   if (type === "bonus") return "bonus";
   if (type !== "action") return "free";
@@ -121,7 +126,7 @@ const isDropped = (item) => !!(item?.getFlag?.(MODULE_ID, "dropped") ?? item?.fl
 export async function noteWeapon(workflow) {
   const item = workflow?.item, actor = workflow?.actor;
   if (item?.type !== "weapon" || !actor?.setFlag) return;
-  const combat = game.combat, stamp = combat?.started ? `${combat.id ?? ""}:${combat.round}:${combat.turn}` : "";
+  const stamp = turnStamp();
   const list = [{ id: item.id, stamp }, ...(actor.getFlag(MODULE_ID, "lastWeapons") ?? []).filter((e) => e.id !== item.id)].slice(0, 2);
   await actor.setFlag(MODULE_ID, "lastWeapons", list);
 }

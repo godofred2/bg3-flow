@@ -497,6 +497,16 @@ Result on Eldemar, v0.23.1, 2026-12-28: J1-J5 and K0-K4 pass, no console errors.
 - [ ] L5. A screenshot of the button on a player's client: it covers neither the hotbar nor another module's bar.
 - [ ] L6. A new throwaway world with the same modules enabled: the notice appears and the settings match L1's.
 
+## 7s. Spiritual Weapon, Prone and the reach's shape (v0.25.0)
+
+- [ ] M0. The Spiritual Weapon on the live cleric's sheet: its source (CPR, SRD, Plutonium), its activities (type, activation, spellSlot) and what a cast leaves on the scene.
+- [ ] M1. A player's cleric in combat casts it with a 2nd-level slot: the item appears in features and favorites, one bonus action is paid, one attack comes with the cast (free if the import only summons).
+- [ ] M2. Next turn: the weapon's token dragged next to another goblin, the item used: the range circle is round the weapon, 1d8 + modifier force, the bonus action paid, no slot spent. A second use that turn is refused. A goblin 10 ft from the weapon is refused.
+- [ ] M3. Cast with a 4th-level slot: the old item replaced, 2d8. Deleting the spell's effect takes the item and its favorite away. The effect expires after 10 rounds.
+- [ ] M4. Prone from the HUD, and through an item's effect as in the user's screenshot (status prone): walk 30 becomes 15 on the sheet and in the reach; the ruler and the refusal agree. The Crawl movement costs the same.
+- [ ] M5. A player takes Prone off on their turn: 15 ft left of 30, with Dash 45. The GM takes it off: 30. Next turn: 30.
+- [ ] M6. Marek (45 ft): the reach is a square of 9 cells each way on a scene with 5 ft diagonals; the ruler reads 45 ft at its edge, straight and diagonal, and the next cell is refused to a player. A gridless scene still shows a circle.
+
 ## 8. Report template
 
 ```

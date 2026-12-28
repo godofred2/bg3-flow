@@ -3,6 +3,7 @@
 import { MODULE_ID, log, safe } from "./main.js";
 import { rangeOf } from "./ai/board.js";
 import { actingCombatant } from "./economy.js";
+import { weaponToken } from "./spiritual.js";
 
 const L = (key, data) => data ? game.i18n.format(`BG3FLOW.${key}`, data) : game.i18n.localize(`BG3FLOW.${key}`);
 
@@ -68,7 +69,8 @@ export async function onPreTargetingPick({ workflow, usage }, { pick = pickTarge
   const onTurn = !game.combat?.started || !!actingCombatant(workflow?.actor);
   const need = needsPick({ activity: workflow?.activity, usage, targeted: game.user.targets?.size ?? 0, onTurn });
   if (!need || !workflow?.token) return;
-  const picked = await pick({ token: workflow.token, range: need.range, count: need.count, self: need.self, name: workflow.item?.name ?? workflow.activity.name });
+  const weapon = weaponToken(workflow.item ?? workflow.activity.item); // Spiritual Weapon strikes from where it floats
+  const picked = await pick({ token: weapon ?? workflow.token, range: weapon ? 5 : need.range, count: need.count, self: need.self, name: workflow.item?.name ?? workflow.activity.name });
   if (!picked?.length) { log("target picker: cancelled"); return false; }
   snapshot(usage, workflow, picked);
   log(`target picker: ${picked.map((t) => t.name).join(", ")}`);

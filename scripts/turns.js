@@ -40,7 +40,8 @@ function limitFor(doc, combatant, action) {
     speeds: doc.actor?.system?.attributes?.movement?.speeds,
     action, walkFallback: !type || !!type.walkFallback, dash: isDash(combatant)
   });
-  return isHolding(doc) ? limit / 2 : limit; // dragging a grappled creature: half speed
+  const left = combatant.getFlag(MODULE_ID, "stood") ? limit - limit / (isDash(combatant) ? 4 : 2) : limit; // stood up this turn: half the speed, once
+  return isHolding(doc) ? left / 2 : left; // dragging a grappled creature: half speed
 }
 
 const waitsForAll = () => game.settings.get(MODULE_ID, "sharedTurnEnd") !== false;
@@ -161,6 +162,15 @@ export function onPreUpdateCombat(combat) {
   shimmed = null;
 }
 
+/** deleteActiveEffect on the player's client: taking Prone off on one's own turn is standing up, which costs half the speed. The GM's
+ *  client (a spell, an expiry, the DM's word) stands nobody up at a price. */
+export async function onStandUp(effect, _options, userId) {
+  const actor = effect?.parent;
+  if (game.user.isGM || userId !== game.user.id || !effect?.statuses?.has?.("prone") || actor?.statuses?.has?.("prone") || !game.combat?.started) return;
+  const ids = activeIds(game.combat), c = game.combat.combatants.find((c) => c.actor === actor && ids.has(c.id));
+  if (c) await c.setFlag(MODULE_ID, "stood", true);
+}
+
 /** combatTurnChange (GM only acts): at a group's first member, reset members' movement and Dash, run DAE's turn expiries for the members
  *  DAE does not see, announce the shared turn. */
 export async function onCombatTurnChange(combat, prior, current) {
@@ -175,6 +185,7 @@ export async function onCombatTurnChange(combat, prior, current) {
     await c.token?.clearMovementHistory?.();
     if (isDash(c)) await c.unsetFlag(MODULE_ID, "dash");
     if (c.getFlag(MODULE_ID, "done")) await c.unsetFlag(MODULE_ID, "done");
+    if (c.getFlag(MODULE_ID, "stood")) await c.unsetFlag(MODULE_ID, "stood");
   }
   const shown = members.filter((c) => !c.token?.hidden); // a GM-hidden token gives nothing away in the public line
   if (shown.length) await ChatMessage.create({ content: L("Turns.Shared", { names: shown.map((c) => c.token?.name ?? c.name).join(", ") }) });
@@ -249,7 +260,7 @@ export async function toggleDash(combatant) {
 }
 
 let reach = null;
-/** Plain circle of remaining movement around every token that may act now and that this user can see (the GM sees them all). */
+/** The remaining movement, in the shape the scene's grid measures (a square where diagonals cost 5 ft: a circle promised less than the ruler gave), around every token that may act now and that this user can see (the GM sees them all). */
 export function drawReach() {
   if (!canvas?.ready) return;
   if (reach && !reach.destroyed) reach.destroy();
@@ -269,7 +280,10 @@ export function drawReach() {
     if (remaining <= 0) continue;
     const px = remaining / canvas.dimensions.distance * canvas.dimensions.size;
     const { x, y } = token.center; // live sprite position: refreshToken redraws while it animates
-    if (typeof g.circle === "function") g.circle(x, y, px).fill({ color: 0x44aaff, alpha: 0.08 }).stroke({ width: 2, color: 0x44aaff, alpha: 0.8 }); // PIXI 8
+    const shape = canvas.grid?.isGridless ? null : canvas.grid?.getCircle?.({ x, y }, remaining);
+    if (shape?.length && typeof g.circle === "function") g.poly(shape).fill({ color: 0x44aaff, alpha: 0.08 }).stroke({ width: 2, color: 0x44aaff, alpha: 0.8 });
+    else if (shape?.length) g.lineStyle(2, 0x44aaff, 0.8).beginFill(0x44aaff, 0.08).drawPolygon(shape.flatMap((p) => [p.x, p.y])).endFill();
+    else if (typeof g.circle === "function") g.circle(x, y, px).fill({ color: 0x44aaff, alpha: 0.08 }).stroke({ width: 2, color: 0x44aaff, alpha: 0.8 }); // PIXI 8
     else g.lineStyle(2, 0x44aaff, 0.8).beginFill(0x44aaff, 0.08).drawCircle(x, y, px).endFill(); // PIXI 7
   }
   canvas.interface.addChild(g);
@@ -321,6 +335,7 @@ export function registerTurns() {
   Hooks.on("combatTurnChange", safe(onCombatTurnChange));
   for (const h of ["preUpdateCombat", "preDeleteCombat"]) Hooks.on(h, safeSync(onPreUpdateCombat));
   Hooks.on("updateCombatant", safe(onUpdateCombatant));
+  Hooks.on("deleteActiveEffect", safe(onStandUp));
   Hooks.on("renderTokenHUD", safeSync(onRenderTokenHUD));
   Hooks.on("preMoveToken", safeSync(onPreMoveToken)); // sync: a Promise would never veto
   Hooks.on("dnd5e.postUseActivity", safe(onPostUseActivity));

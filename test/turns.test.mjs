@@ -43,7 +43,7 @@ const move = ({ action = "walk", cost = 10, pending = 0, spent = 0 } = {}) => ({
   passed: { cost, waypoints: [{ action }] }, pending: { cost: pending, waypoints: [] }, history: { cost: spent }
 });
 
-const { onCombatTurn, onCombatTurnChange, onPreMoveToken, onPreUpdateCombat, expireShared, onPostUseActivity, onPreTargetingTurns, drawReach, registerTurns, refreshTurnMarker, refreshTurnMarkers, activeIds, lairTurn, waitingFor, endTurn, refreshEndButton, onUpdateCombatant, onRenderTokenHUD } = await import("../scripts/turns.js");
+const { onCombatTurn, onCombatTurnChange, onPreMoveToken, onPreUpdateCombat, expireShared, onPostUseActivity, onPreTargetingTurns, drawReach, registerTurns, refreshTurnMarker, refreshTurnMarkers, activeIds, lairTurn, waitingFor, endTurn, onStandUp, refreshEndButton, onUpdateCombatant, onRenderTokenHUD } = await import("../scripts/turns.js");
 
 const cleric = combatant("c", 1), rogue = combatant("r", 1), g1 = combatant("g1", -1), g2 = combatant("g2", -1);
 
@@ -560,4 +560,29 @@ test("refreshEndButton: every player of the shared turn gets End turn, whoever t
   game.combat = combat([a, b, g1], 2); refreshEndButton(); assert.equal(el, null); // the goblin's turn
   game.combat = combat([a, b, g1], 0); game.user.isGM = true; refreshEndButton(); assert.equal(el, null);
   game.user.isGM = false; game.combat = null; delete globalThis.document;
+});
+
+test("onStandUp: a player taking Prone off on their turn has paid half the speed; the GM's client, another user's, or a creature still prone pays nothing", async () => {
+  const f = combatant("up", 1); f.actor.statuses = new Set(); const effect = { parent: f.actor, statuses: new Set(["prone"]) };
+  game.combat = combat([f, g1], 0); game.user.id = "me"; game.user.isGM = true;
+  await onStandUp(effect, {}, "me"); game.user.isGM = false; await onStandUp(effect, {}, "you");
+  f.actor.statuses.add("prone"); await onStandUp(effect, {}, "me"); f.actor.statuses.clear();
+  assert.equal(f.flags["bg3-flow"].stood, undefined);
+  assert.notEqual(onPreMoveToken(tokenDoc(f), move({ cost: 30 })), false);
+  await onStandUp(effect, {}, "me");
+  assert.notEqual(onPreMoveToken(tokenDoc(f), move({ cost: 15 })), false);
+  assert.equal(onPreMoveToken(tokenDoc(f), move({ cost: 20 })), false);
+  game.combat = null; delete game.user.id;
+});
+
+test("the reach is drawn in the grid's own shape when the scene has one", () => {
+  const drawn = [];
+  globalThis.PIXI = { Graphics: class { destroy() { this.destroyed = true; } lineStyle() { return this; } beginFill() { return this; } drawPolygon(p) { drawn.push(p); return this; } endFill() { return this; } } };
+  const token = { id: rogue.tokenId, document: { ...tokenDoc(rogue), movementHistory: [{ cost: 10 }] }, center: { x: 0, y: 0 }, visible: true };
+  rogue.flags["bg3-flow"].dash = false;
+  globalThis.canvas = { ready: true, tokens: { placeables: [token] }, scene: { id: "scene" }, interface: { addChild() {} }, dimensions: { distance: 5, size: 100 }, grid: { isGridless: false, getCircle: (c, d) => [{ x: -d, y: -d }, { x: d, y: d }] } };
+  game.combat = combat([cleric, rogue], 0);
+  drawReach();
+  assert.deepEqual(drawn, [[-20, -20, 20, 20]]); // 30 ft less the 10 walked
+  globalThis.canvas = null; game.combat = null;
 });

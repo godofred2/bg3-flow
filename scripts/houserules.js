@@ -73,6 +73,15 @@ export function conditionChanges(effect) {
   return add.length ? [...own, ...add] : null;
 }
 
+/** dnd5e 6 leaves a prone creature its whole walking speed (it only stops it flying, swimming...) and counts on the player picking the
+ *  Crawl movement. Prone halves the speed instead, on the sheet, the ruler, the reach and the autopilot; Crawl, which costs double, costs
+ *  a prone creature the same as walking so it is not charged twice. */
+export function slowProne() {
+  CONFIG.DND5E?.conditionEffects?.halfMovement?.add("prone");
+  const crawl = CONFIG.Token?.movement?.actions?.crawl, base = crawl?.getCostFunction;
+  if (base) crawl.getCostFunction = (token, ...rest) => token?.actor?.statuses?.has?.("prone") ? (cost) => cost : base(token, ...rest);
+}
+
 export function registerHouseRules() {
   Hooks.on("preCreateActiveEffect", safeSync((effect) => {
     if (effect.parent?.documentName !== "Actor") return; // an item's own effect stays as written: its copy on the creature gets the rules

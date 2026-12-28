@@ -4,7 +4,7 @@ import { registerTurns, toggleDash } from "./turns.js";
 import { registerSockets } from "./prompts.js";
 import { startEncounter, registerEncounters, markEncounter } from "./encounters.js";
 import { registerAutopilot, runTurn } from "./ai/run.js";
-import { registerHouseRules } from "./houserules.js";
+import { registerHouseRules, slowProne } from "./houserules.js";
 import { registerTargeting } from "./targeting.js";
 import { registerEconomy } from "./economy.js";
 import { registerLight } from "./light.js";
@@ -13,6 +13,7 @@ import { registerGrapple } from "./grapple.js";
 import { registerRunes } from "./runes.js";
 import { registerRites } from "./rites.js";
 import { registerDmRoll } from "./dmroll.js";
+import { registerSpiritual } from "./spiritual.js";
 
 export const MODULE_ID = "bg3-flow";
 
@@ -81,6 +82,8 @@ Hooks.once("init", () => {
   });
 });
 
+Hooks.once("setup", safeSync(slowProne)); // dnd5e fills these tables at init; the actors are prepared after setup
+
 Hooks.once("ready", () => {
   const { ok, missing } = depsOk({
     dnd5e: game.system.id === "dnd5e" ? game.system.version : null,
@@ -106,6 +109,7 @@ Hooks.once("ready", () => {
   registerRunes();
   registerRites();
   registerDmRoll();
+  registerSpiritual();
   game.modules.get(MODULE_ID).api = { toggleDash, startEncounter, markEncounter, runTurn };
   log(`v${game.modules.get(MODULE_ID)?.version} ready`);
 });

@@ -157,6 +157,11 @@
       "NoTokens": "Select the enemy tokens first",
       "Spotted": "<b>{enemy}</b> spotted <b>{name}</b>!"
     },
+    "Spiritual": {
+      "Attack": "{name}: attack",
+      "Hint": "Bonus action: move the weapon up to 20 feet (drag its token) and attack a creature within 5 feet of it. It spends no spell slot. It goes away when the spell ends.",
+      "Ready": "Use \"{name}\" (in your sheet's Favorites and Features) as a bonus action each turn."
+    },
     "DmRoll": {
       "Button": "DM: advantage, disadvantage or bonus on its attacks",
       "Title": "{name}: attack rolls",

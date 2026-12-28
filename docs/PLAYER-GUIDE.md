@@ -47,6 +47,8 @@ When you are enlarged, a Strength weapon attack adds your Strength modifier a se
 
 ## What you should do
 
+- **Prone:** you move at half speed. To stand up, take the status off your token on your turn: it costs half your speed.
+- **Spiritual Weapon:** casting it adds its "attack" to your sheet (Favorites and Features). Each turn, drag the weapon's token up to 20 ft and use it as a bonus action; it spends no slot.
 - Keep your Foundry tab visible during combat: reactions, area damage and the initiative roll all happen on your screen.
 - Answer prompts quickly; 30 seconds and they close.
 - Move only on your group's turn, and watch the blue circle.

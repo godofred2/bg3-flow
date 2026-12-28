@@ -157,6 +157,11 @@
       "NoTokens": "Selecciona antes las fichas enemigas",
       "Spotted": "¡<b>{enemy}</b> ha visto a <b>{name}</b>!"
     },
+    "Spiritual": {
+      "Attack": "{name}: atacar",
+      "Hint": "Acción adicional: mueve el arma hasta 20 pies (arrastra su ficha) y ataca a una criatura a 5 pies de ella. No gasta espacio de conjuro. Desaparece cuando el conjuro termina.",
+      "Ready": "Usa \"{name}\" (en Favoritos y Rasgos de tu ficha) como acción adicional en cada turno."
+    },
     "DmRoll": {
       "Button": "DM: ventaja, desventaja o bonificador en sus ataques",
       "Title": "{name}: tiradas de ataque",

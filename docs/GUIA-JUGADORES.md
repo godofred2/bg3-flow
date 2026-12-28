@@ -47,6 +47,8 @@ Cuando estás agrandado, un ataque con arma de Fuerza suma tu bonificador de Fue
 
 ## Qué tienes que hacer tú
 
+- **Derribado:** te mueves a la mitad. Para levantarte, quita el estado de tu ficha en tu turno: cuesta la mitad de tu velocidad.
+- **Arma espiritual:** al lanzarla aparece en tu ficha (Favoritos y Rasgos) "atacar" con ella. En cada turno, arrastra la ficha del arma hasta 20 pies y úsalo como acción adicional; no gasta espacio.
 - Ten la pestaña de Foundry visible durante el combate: las reacciones, el daño de área y la tirada de iniciativa ocurren en tu pantalla.
 - Responde rápido a los avisos; a los 30 segundos se cierran.
 - Muévete solo en el turno de tu grupo, y mira el círculo azul.
