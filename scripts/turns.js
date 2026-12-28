@@ -83,6 +83,24 @@ export function onRenderTokenHUD(app, html) {
   col.querySelector(".bg3-end-turn")?.addEventListener("click", safe(() => endTurn(combat)));
 }
 
+/** BG3's End turn button, on every player's screen while a character of theirs is on turn: a press ends their own part, and it then names
+ *  who is still to act. The GM has the tracker. */
+export function refreshEndButton() {
+  document.getElementById("bg3-end-turn")?.remove();
+  const combat = game.combat;
+  if (game.user.isGM || !combat?.started || !waitsForAll()) return;
+  if (![...activeIds(combat)].some((id) => combat.combatants.find((c) => c.id === id)?.isOwner)) return;
+  const waiting = waitingFor(combat), mine = waiting.some((c) => c.isOwner);
+  if (!waiting.length) return; // all done: the pointer is about to move
+  const b = document.createElement("button");
+  b.id = "bg3-end-turn"; b.type = "button"; b.disabled = !mine;
+  b.textContent = mine ? L("Turns.EndButton") : L("Turns.WaitingShort", { names: waiting.map(nameOf).join(", ") });
+  // ponytail: a fixed spot above the hotbar; a client setting if it covers another module's bar
+  b.style.cssText = `position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;width:auto;height:auto;padding:10px 24px;font-size:18px;font-weight:bold;color:#f5e6c8;background:#2b1d12;border:2px solid #b8924a;border-radius:8px;pointer-events:auto;${mine ? "cursor:pointer" : "opacity:.7"}`;
+  b.addEventListener("click", safe(async () => { b.disabled = true; try { await endTurn(combat); } finally { refreshEndButton(); } }));
+  document.body.append(b);
+}
+
 /** combatTurn (initiating client): move the pointer past the whole group, or back to a group's first member. A player's End turn while
  *  another connected player of the group has not ended only ends their own part: the pointer, the round and the world time hold. */
 export function onCombatTurn(combat, updateData, updateOptions) {
@@ -298,6 +316,7 @@ export function registerTurns() {
     libWrapper.register(MODULE_ID, "foundry.canvas.placeables.Token.prototype._refreshTurnMarker", function (wrapped, ...args) { return refreshTurnMarker(this, () => wrapped(...args)); }, "MIXED");
   }
   for (const h of ["combatTurnChange", "combatStart", "deleteCombat", "updateCombatant", "canvasReady", "createActiveEffect", "deleteActiveEffect"]) Hooks.on(h, safe(refreshTurnMarkers)); // the effects: a dead status (Midi's at 0 hp) defeats without touching the combatant
+  for (const h of ["updateCombat", "combatTurnChange", "deleteCombat", "createCombatant", "updateCombatant", "deleteCombatant", "userConnected", "canvasReady", "createActiveEffect", "deleteActiveEffect"]) Hooks.on(h, safeSync(refreshEndButton));
   Hooks.on("combatTurn", safeSync(onCombatTurn));
   Hooks.on("combatTurnChange", safe(onCombatTurnChange));
   for (const h of ["preUpdateCombat", "preDeleteCombat"]) Hooks.on(h, safeSync(onPreUpdateCombat));

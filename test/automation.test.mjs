@@ -80,3 +80,22 @@ test("no friend-or-foe prompt for a use whose targets are already fixed (the aut
   assert.equal(prompted, false);
   assert.equal(w.bg3flowChoice, undefined);
 });
+
+test("applyPresetOnce: a world without the preset gets it once, from the lead GM only; settings that are not there are skipped, other permissions and sources stay", async () => {
+  const { applyPresetOnce } = await import("../scripts/automation.js");
+  const old = game.settings, users = game.users;
+  const store = { "midi-qol.ConfigSettings": { consumeResource: "none", optionalRulesEnabled: false, mine: 1 }, "dnd5e.allowSummoning": false, "cat.automationSources": { "gambits-premades": { enabled: true, priority: 70, pack: false }, "chris-premades": { priority: 10 } }, "core.permissions": { TOKEN_CREATE: [3, 4], ACTOR_CREATE: [4] }, "bg3-flow.presetVersion": 0 };
+  let writes = 0;
+  game.settings = { settings: new Map(Object.keys(store).map((k) => [k, {}])), get: (n, k) => store[`${n}.${k}`], set: async (n, k, v) => { writes++; store[`${n}.${k}`] = v; } };
+  game.users = { activeGM: { isSelf: false } };
+  await applyPresetOnce(); assert.equal(writes, 0);
+  game.users.activeGM.isSelf = true;
+  await applyPresetOnce();
+  assert.deepEqual(store["midi-qol.ConfigSettings"], { consumeResource: "both", optionalRulesEnabled: true, mine: 1 });
+  assert.equal(store["dnd5e.allowSummoning"], true);
+  assert.ok(!("dae.expiryAction" in store));
+  assert.equal(store["cat.automationSources"]["gambits-premades"].priority, 5); assert.equal(store["cat.automationSources"]["chris-premades"].priority, 10);
+  assert.deepEqual(store["core.permissions"].ACTOR_CREATE, [4]); assert.deepEqual([...store["core.permissions"].TOKEN_CREATE].sort(), [1, 2, 3, 4]);
+  const n = writes; await applyPresetOnce(); assert.equal(writes, n);
+  game.settings = old; game.users = users;
+});

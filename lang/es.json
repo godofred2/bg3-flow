@@ -114,8 +114,9 @@
       "Menu": "Aplicar preset de automatización BG3",
       "Hint": "Configura Midi QOL para ataques, daño y salvaciones automáticos con dados públicos.",
       "Title": "Preset de automatización BG3",
-      "Confirm": "<p>Esto sobrescribe la configuración de flujo de Midi QOL para que ataques, daño y salvaciones se resuelvan sin preguntas, con todos los dados públicos, las plantillas apuntando a todos los que estén dentro, y las preguntas de reacción (Escudo, Esquiva asombrosa, ataques de oportunidad) activas con 30 segundos de espera. También desactiva la agrupación de iniciativa propia de dnd5e.</p><p>Puedes ajustar cualquier opción después. ¿Aplicar?</p> También activa las reglas opcionales de Midi: ventaja y desventaja por condiciones, flanqueo (solo ventaja), atacantes no vistos (2014), aviso con objetivos no vistos.",
-      "Done": "Preset de automatización BG3 aplicado."
+      "Confirm": "<p>Esto sobrescribe la configuración de flujo de Midi QOL para que ataques, daño y salvaciones se resuelvan sin preguntas, con todos los dados públicos, las plantillas apuntando a todos los que estén dentro, y las preguntas de reacción (Escudo, Esquiva asombrosa, ataques de oportunidad) activas con 30 segundos de espera. También desactiva la agrupación de iniciativa propia de dnd5e.</p><p>Puedes ajustar cualquier opción después. ¿Aplicar?</p> También activa las reglas opcionales de Midi: ventaja y desventaja por condiciones, flanqueo (solo ventaja), atacantes no vistos (2014), aviso con objetivos no vistos. Y ajusta dnd5e (transformaciones, invocaciones), DAE, CAT, Gambit's y el permiso de los jugadores para crear fichas.",
+      "Done": "Preset de automatización BG3 aplicado.",
+      "Auto": "BG3 Flow ha configurado esta campaña con el preset BG3 (Midi, dnd5e, DAE, CAT, Gambit's y permiso de los jugadores para crear fichas). Recarga (F5) para que todo surta efecto."
     },
     "Economy": {
       "NoAction": "A {name} no le queda acción este turno.",
@@ -147,7 +148,8 @@
       "Waiting": "Tu turno ha terminado. Esperando a: {names}.",
       "Dominated": "{name} está dominado: lo lleva el DM.",
       "Confused": "{name} está confuso (d10 {roll}): este turno no lo juegas tú.",
-      "EndButton": "Terminar turno"
+      "EndButton": "Terminar turno",
+      "WaitingShort": "Esperando a: {names}"
     },
     "Encounter": {
       "Mark": "Marcar como encuentro",

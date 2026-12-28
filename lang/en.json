@@ -114,8 +114,9 @@
       "Menu": "Apply BG3 automation preset",
       "Hint": "Configure Midi QOL for fully automatic attacks, damage and saves with public dice.",
       "Title": "BG3 automation preset",
-      "Confirm": "<p>This overwrites Midi QOL's workflow settings so attacks, damage and saves resolve with no prompts, all dice public, templates auto-target everyone inside, and reaction prompts (Shield, Uncanny Dodge, opportunity attacks) are on with a 30 second timeout. It also turns off dnd5e's own initiative grouping.</p><p>You can tweak any setting afterwards. Apply?</p> It also switches Midi's optional game rules on: advantage and disadvantage from conditions, flanking (advantage only), unseen attackers (2014), unseen targets warned about.",
-      "Done": "BG3 automation preset applied."
+      "Confirm": "<p>This overwrites Midi QOL's workflow settings so attacks, damage and saves resolve with no prompts, all dice public, templates auto-target everyone inside, and reaction prompts (Shield, Uncanny Dodge, opportunity attacks) are on with a 30 second timeout. It also turns off dnd5e's own initiative grouping.</p><p>You can tweak any setting afterwards. Apply?</p> It also switches Midi's optional game rules on: advantage and disadvantage from conditions, flanking (advantage only), unseen attackers (2014), unseen targets warned about. And it sets dnd5e (transformations, summons), DAE, CAT, Gambit's and the players' permission to create tokens.",
+      "Done": "BG3 automation preset applied.",
+      "Auto": "BG3 Flow has set this world up with the BG3 preset (Midi, dnd5e, DAE, CAT, Gambit's and the players' permission to create tokens). Reload (F5) for all of it to take effect."
     },
     "Economy": {
       "NoAction": "{name} has no action left this turn.",
@@ -147,7 +148,8 @@
       "Waiting": "Your turn is over. Waiting for: {names}.",
       "Dominated": "{name} is dominated: the DM plays it.",
       "Confused": "{name} is confused (d10 {roll}): this turn is not yours to play.",
-      "EndButton": "End turn"
+      "EndButton": "End turn",
+      "WaitingShort": "Waiting for: {names}"
     },
     "Encounter": {
       "Mark": "Mark as encounter",

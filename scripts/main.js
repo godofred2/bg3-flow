@@ -74,6 +74,7 @@ Hooks.once("init", () => {
     name: L("Settings.actionEconomy.Name"), hint: L("Settings.actionEconomy.Hint"), scope: "world", config: true, type: String, default: "players",
     choices: { players: L("Settings.actionEconomy.Players"), display: L("Settings.actionEconomy.Display"), off: L("Settings.actionEconomy.Off") }
   });
+  game.settings.register(MODULE_ID, "presetVersion", { scope: "world", config: false, type: Number, default: 0 });
   game.settings.registerMenu(MODULE_ID, "preset", {
     name: L("Preset.Menu"), label: L("Preset.Menu"), hint: L("Preset.Hint"),
     icon: "fas fa-bolt", type: PresetMenu, restricted: true

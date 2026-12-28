@@ -487,6 +487,16 @@ Midi's *Apply condition rules* reaches only effects of type "condition" (the tok
 
 Result on Eldemar, v0.23.1, 2026-12-28: J1-J5 and K0-K4 pass, no console errors. K0 found optionalRulesEnabled and conditionRules off: the preset was pressed and left applied, and that was enough to explain the report "Stunned gave no advantage". In K2 and K3 Midi also put its own "condition" effect beside the item's one, so with the rule on both carry the rules. J2: a straight roll's tooltip still lists the ADV reasons and has no "DM" entry.
 
+## 7r. End turn button and the preset in every world (v0.24.0)
+
+- [ ] L0. Before updating, on Eldemar: record every setting listed in the README's preset section, the Midi ConfigSettings, and the exact keys of Gambit's Opportunity Attack, Counterspell and Sentinel settings.
+- [ ] L1. After updating, the GM's first load: the preset notice once, `presetVersion` 1, no "skipped" console line for a module that is installed. Compare with L0 and list what changed. Reload: no notice.
+- [ ] L2. Change flanking by hand in Midi and reload: the change stays. Put it back.
+- [ ] L3. Shared turn with two player clients: each sees End turn above the hotbar, the GM does not. The one Foundry's tracker does not point at presses first: their button reads "Waiting for: ..." and the other's stays. The second presses: the turn moves and both buttons go.
+- [ ] L4. A player alone on turn: the button ends the turn. On the monsters' turn no player sees it. Deleting the combat removes it.
+- [ ] L5. A screenshot of the button on a player's client: it covers neither the hotbar nor another module's bar.
+- [ ] L6. A new throwaway world with the same modules enabled: the notice appears and the settings match L1's.
+
 ## 8. Report template
 
 ```

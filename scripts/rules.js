@@ -27,6 +27,15 @@ export function depsOk({ dnd5e, midi, libWrapper, socketlib }) {
 
 const FAST_FORWARD_ALL = Object.freeze(["attack", "damage", "check", "save", "skill", "tool"]);
 
+/** Raise it whenever the preset changes: every world applies the preset by itself once per number, at the GM's next load. */
+export const PRESET_VERSION = 1;
+/** The rest of the stack, [namespace, key, value]: written only where the module is there and has the setting. */
+export const WORLD_PRESET = Object.freeze([
+  ["dnd5e", "initiativeGroupCombatants", false], ["dnd5e", "allowPolymorphing", true], ["dnd5e", "allowSummoning", true],
+  ["dae", "expiryAction", "delete"], ["dae", "coreExpiryAction", "delete"],
+  ["cat", "hideTroubleshooterWarnings", true], ["cat", "placedRegionVisibility", "always"],
+  ["gambits-premades", "Enable Opportunity Attack", true], ["gambits-premades", "Enable Counterspell", true], ["gambits-premades", "Enable Sentinel", true]
+]);
 /** Midi QOL ConfigSettings values for the BG3 preset (see spec, Feature 1). */
 export const MIDI_PRESET = Object.freeze({
   autoRollAttack: true,
@@ -52,6 +61,8 @@ export const MIDI_PRESET = Object.freeze({
   showReactionAttackRoll: "all",
   enforceReactions: "all",
   recordAOO: "all",
+  consumeResource: "both", // no cast-level dialog on reaction spells (houserules.js asks the level when there is a choice)
+  gmConsumeResource: "both",
   autoItemEffects: "applyRemove", // a reaction's effect (Shield +5 AC, Uncanny Dodge half damage) applies itself
   // Midi's optional rules (all behind one switch, off by default): advantage and disadvantage from conditions (frightened, poisoned, prone,
   // restrained, paralyzed, stunned, unconscious...), flanking (advantage only, no effect applied), the 2014 unseen/invisible attacker rules.

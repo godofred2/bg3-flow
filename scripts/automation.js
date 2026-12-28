@@ -1,10 +1,10 @@
 // Feature 1: Midi automation preset and friend-or-foe target prompt.
-import { log, safe } from "./main.js";
-import { MIDI_PRESET, mergePreset, presetUnknownKeys, shouldPrompt, splitTargets, applyChoice, dispositionFilterFor } from "./rules.js";
+import { MODULE_ID, log, safe } from "./main.js";
+import { MIDI_PRESET, WORLD_PRESET, PRESET_VERSION, mergePreset, presetUnknownKeys, shouldPrompt, splitTargets, applyChoice, dispositionFilterFor } from "./rules.js";
 
 const L = (key) => game.i18n.localize(`BG3FLOW.${key}`);
 
-/** Write the BG3 preset into Midi QOL, Midi target confirmation and dnd5e grouping. */
+/** Write the BG3 preset into Midi QOL, Midi target confirmation and the rest of the stack (WORLD_PRESET, CAT's source order, players' tokens). */
 export async function applyPreset() {
   const current = game.settings.get("midi-qol", "ConfigSettings") ?? {};
   const unknown = presetUnknownKeys(current, MIDI_PRESET);
@@ -17,10 +17,28 @@ export async function applyPreset() {
       await game.settings.set("midi-qol", "TargetConfirmation", { ...tc, enabled: false });
     } else log("TargetConfirmation has an unexpected shape, skipped:", tc);
   }
-  if (game.settings.settings.has("dnd5e.initiativeGroupCombatants")) {
-    await game.settings.set("dnd5e", "initiativeGroupCombatants", false);
+  for (const [ns, key, value] of WORLD_PRESET) {
+    if (game.settings.settings.has(`${ns}.${key}`)) await game.settings.set(ns, key, value);
+    else log(`preset: no setting ${ns}.${key}, skipped`);
   }
+  if (game.settings.settings.has("cat.automationSources")) { // Gambit's before CPR (10) and Midi (20)
+    const sources = game.settings.get("cat", "automationSources"), gp = sources?.["gambits-premades"];
+    if (gp) await game.settings.set("cat", "automationSources", { ...sources, "gambits-premades": { ...gp, enabled: true, priority: 5 } });
+    else log("preset: CAT does not list Gambit's Premades as a source, skipped");
+  }
+  if (game.settings.settings.has("core.permissions")) { // summons a player casts (Spiritual Weapon) create tokens
+    const perms = game.settings.get("core", "permissions") ?? {}, roles = perms.TOKEN_CREATE ?? [];
+    await game.settings.set("core", "permissions", { ...perms, TOKEN_CREATE: [...new Set([...roles, 1, 2, 3, 4])] }); // player to GM
+  }
+  await game.settings.set(MODULE_ID, "presetVersion", PRESET_VERSION);
   ui.notifications.info(L("Preset.Done"));
+}
+
+/** ready, lead GM: a world that has not had this preset yet gets it without anyone pressing the button. Hand changes made after it stay. */
+export async function applyPresetOnce() {
+  if (!game.users.activeGM?.isSelf || (game.settings.get(MODULE_ID, "presetVersion") ?? 0) >= PRESET_VERSION) return;
+  await applyPreset();
+  ui.notifications.warn(L("Preset.Auto"), { permanent: true });
 }
 
 /** Settings-menu entry: opens a confirm dialog instead of rendering a window. */
@@ -85,6 +103,7 @@ export async function onTargetingComplete(workflow) {
 }
 
 export function registerAutomation() {
+  setTimeout(safe(applyPresetOnce), 0); // after the other modules' ready hooks: some register their settings there
   Hooks.on("midi-qol.preTargetingV2", safe(onPreTargeting));
   Hooks.on("midi-qol.targetingComplete", safe(onTargetingComplete));
 }

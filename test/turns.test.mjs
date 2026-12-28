@@ -43,7 +43,7 @@ const move = ({ action = "walk", cost = 10, pending = 0, spent = 0 } = {}) => ({
   passed: { cost, waypoints: [{ action }] }, pending: { cost: pending, waypoints: [] }, history: { cost: spent }
 });
 
-const { onCombatTurn, onCombatTurnChange, onPreMoveToken, onPreUpdateCombat, expireShared, onPostUseActivity, onPreTargetingTurns, drawReach, registerTurns, refreshTurnMarker, refreshTurnMarkers, activeIds, lairTurn, waitingFor, endTurn, onUpdateCombatant, onRenderTokenHUD } = await import("../scripts/turns.js");
+const { onCombatTurn, onCombatTurnChange, onPreMoveToken, onPreUpdateCombat, expireShared, onPostUseActivity, onPreTargetingTurns, drawReach, registerTurns, refreshTurnMarker, refreshTurnMarkers, activeIds, lairTurn, waitingFor, endTurn, refreshEndButton, onUpdateCombatant, onRenderTokenHUD } = await import("../scripts/turns.js");
 
 const cleric = combatant("c", 1), rogue = combatant("r", 1), g1 = combatant("g1", -1), g2 = combatant("g2", -1);
 
@@ -543,4 +543,21 @@ test("preMoveToken auto-Dash: a walk past the speed with the action still there 
   settings.autoDash = false; calls.warn = [];
   assert.equal(onPreMoveToken(tokenDoc(off), move({ cost: 20, spent: 20 })), false);
   game.combat = null;
+});
+
+test("refreshEndButton: every player of the shared turn gets End turn, whoever the tracker points at; after a press it names who is left; none for the GM, off turn or with nobody left", async () => {
+  let el = null;
+  globalThis.document = { getElementById: () => el, createElement: () => ({ style: {}, addEventListener(_, fn) { this.click = fn; }, remove() { el = null; } }), body: { append: (b) => { el = b; } } };
+  const a = pc("a"), b = pc("b", { mine: true });
+  game.user.isGM = false; game.combat = combat([a, b, g1], 0); // the tracker points at a, this client is b's
+  refreshEndButton();
+  assert.equal(el.textContent, "BG3FLOW.Turns.EndButton"); assert.equal(el.disabled, false);
+  await el.click();
+  assert.equal(b.flags["bg3-flow"].done, true);
+  assert.equal(el.disabled, true); assert.match(el.textContent, /WaitingShort.*tok-a/);
+  a.flags["bg3-flow"].done = true; refreshEndButton(); assert.equal(el, null);
+  delete a.flags["bg3-flow"].done; delete b.flags["bg3-flow"].done;
+  game.combat = combat([a, b, g1], 2); refreshEndButton(); assert.equal(el, null); // the goblin's turn
+  game.combat = combat([a, b, g1], 0); game.user.isGM = true; refreshEndButton(); assert.equal(el, null);
+  game.user.isGM = false; game.combat = null; delete globalThis.document;
 });
