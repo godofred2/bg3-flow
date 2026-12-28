@@ -991,3 +991,25 @@ test("runTurn: Drop unequips the monster's last weapon and tells the table; next
   assert.deepEqual(items, []);
   assert.equal(uses.length, 1);
 });
+
+test("runTurn: a prone monster stands up before it plans, and plans on a fresh board; not when incapacitated, without speed, held down by an effect that does more, or ordered to Halt", async () => {
+  const prone = (id, { statuses = [], walk = 15, effects = [{ id: "p", statuses: new Set(["prone"]) }] } = {}) => {
+    const c = combatant(id);
+    c.actor.statuses = new Set(["prone", ...statuses]); c.actor.effects = effects;
+    c.actor.system = { attributes: { movement: { speeds: { walk } } } };
+    c.actor.deleteEmbeddedDocuments = async (_, ids) => { order.push(`up ${id}`); c.actor.effects = c.actor.effects.filter((e) => !ids.includes(e.id)); c.actor.statuses.delete("prone"); };
+    return c;
+  };
+  reset();
+  const up = prone("up"), dazed = prone("dazed", { statuses: ["incapacitated"] }), held = prone("held", { walk: 0 });
+  const laugh = prone("laugh", { effects: [{ id: "h", statuses: new Set(["prone", "charmed-ish"]) }] });
+  const halted = prone("halted", { effects: [{ id: "p", statuses: new Set(["prone"]) }, commandEffect("Halt")] });
+  const all = [up, dazed, held, laugh, halted], snaps = [];
+  const d = deps({ plans: Object.fromEntries(all.map((c) => [c.id, emptyPlan])) }), snap = d.snap;
+  d.snap = async (combat, c, r) => { snaps.push(`${c.id} ${c.actor.statuses.has("prone")}`); return snap(combat, c, r); };
+  await runTurn(makeCombat([...all, combatant("pc", { disposition: 1, playerOwner: true })]), d);
+  assert.deepEqual(order.filter((o) => o.startsWith("up ")), ["up up"]);
+  assert.deepEqual(snaps.slice(0, 2), ["up true", "up false"]);
+  assert.equal(up.flags["bg3-flow"].stood, "cmb:1:0");
+  assert.equal(calls.chat.filter((m) => m.content.includes("StandsUp")).length, 1);
+});

@@ -1,6 +1,6 @@
 // Piece 4: monster autopilot execution. Lead GM only: the group moves together, then acts one monster at a time through Midi.
 import { MODULE_ID, log, safe, safeSync } from "../main.js";
-import { activeIds, lairTurn } from "../turns.js";
+import { activeIds, lairTurn, standUp } from "../turns.js";
 import { snapshot, lairOf } from "./board.js";
 import { planTurn, pickTarget, splitAtTunnelFighter, commandKind, planCommand, planConfusion, stumbleTo, DIRS } from "./plan.js";
 import { isConfused } from "../rules.js";
@@ -290,7 +290,7 @@ export async function runTurn(combat, deps = {}) {
     const reserved = new Set(), plans = [], boards = {};
     for (const c of members) {
       try {
-        const board = await snap(combat, c, reserved);
+        let board = await snap(combat, c, reserved);
         boards[c.id] = board;
         log(brief(board)); // what the planner saw: the first thing to read when a monster does something odd
         if (board.me.hp <= 0) continue; // down before its turn: nothing to play
@@ -301,7 +301,13 @@ export async function runTurn(combat, deps = {}) {
           else await whisper(L("Autopilot.UnknownCommand", { name: c.token.name, word: cmd.word }));
         }
         const conf = confusionOf(c, combat);
-        let p = cmd?.kind ? planCommand(board, cmd.kind, cmd.origin) : (conf && planConfusion(board, conf)) || plan(board);
+        const dazed = !cmd?.kind && conf ? planConfusion(board, conf) : null;
+        if (!dazed && (!cmd?.kind || ["approach", "flee"].includes(cmd.kind)) && await standUp(c)) { // Halt, Grovel, Drop and a confused turn leave it on the ground
+          if (!c.token.hidden) await ChatMessage.create({ content: L("Autopilot.StandsUp", { name: c.token.name }) });
+          boards[c.id] = board = await snap(combat, c, reserved);
+          log(`stands up: ${brief(board)}`);
+        }
+        let p = cmd?.kind ? planCommand(board, cmd.kind, cmd.origin) : dazed || plan(board);
         if (!p.command && !p.confused) { // a weapon dropped on Command and nothing left to attack with: pick it up (the action) and close in
           const down = droppedWeapons(c.actor);
           if (down.length && !board.activities.some((a) => a.kind === "attack")) {

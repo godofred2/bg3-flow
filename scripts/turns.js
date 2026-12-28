@@ -3,7 +3,7 @@
 import { MODULE_ID, log, safe, safeSync } from "./main.js";
 import { groupBySide, groupOf, jumpTurn, isGroupStart, speedLimit, canMove, isDominated } from "./rules.js";
 import { isHolding } from "./grapple.js";
-import { dashCost, payAction } from "./economy.js";
+import { dashCost, payAction, turnStamp } from "./economy.js";
 
 const L = (key, data) => data ? game.i18n.format(`BG3FLOW.${key}`, data) : game.i18n.localize(`BG3FLOW.${key}`);
 
@@ -34,13 +34,16 @@ export function activeIds(combat) {
   return new Set((g ? g.ids : [cur.id]).filter((id) => !dead.has(id))); // a defeated member acts no more: no marker, no circle, no autopilot
 }
 
+/** Stood up from Prone this very turn. The flag is the turn's stamp, so nobody has to clear it. */
+export const stoodUp = (combatant) => { const s = combatant?.getFlag(MODULE_ID, "stood"); return !!s && s === turnStamp(); };
+
 function limitFor(doc, combatant, action) {
   const type = CONFIG.DND5E?.movementTypes?.[action];
   const limit = speedLimit({
     speeds: doc.actor?.system?.attributes?.movement?.speeds,
     action, walkFallback: !type || !!type.walkFallback, dash: isDash(combatant)
   });
-  const left = combatant.getFlag(MODULE_ID, "stood") ? limit - limit / (isDash(combatant) ? 4 : 2) : limit; // stood up this turn: half the speed, once
+  const left = stoodUp(combatant) ? limit - limit / (isDash(combatant) ? 4 : 2) : limit; // stood up this turn: half the speed, once
   return isHolding(doc) ? left / 2 : left; // dragging a grappled creature: half speed
 }
 
@@ -169,7 +172,20 @@ export async function onStandUp(effect, _options, userId) {
   const actor = effect?.parent;
   if (game.user.isGM || userId !== game.user.id || !effect?.statuses?.has?.("prone") || actor?.statuses?.has?.("prone") || !game.combat?.started) return;
   const ids = activeIds(game.combat), c = game.combat.combatants.find((c) => c.actor === actor && ids.has(c.id));
-  if (c) await c.setFlag(MODULE_ID, "stood", true);
+  if (c) await c.setFlag(MODULE_ID, "stood", turnStamp());
+}
+
+/** A monster on the autopilot gets up at the start of its turn, for half its speed. Not with no speed or incapacitated, nor when what
+ *  keeps it down does more than that (an effect with other statuses is a spell's or a feature's to end). Returns whether it did. */
+export async function standUp(combatant) {
+  const actor = combatant?.actor;
+  if (!actor?.statuses?.has?.("prone") || actor.statuses.has("incapacitated") || !(actor.system?.attributes?.movement?.speeds?.walk > 0)) return false;
+  const down = [...(actor.effects ?? [])].filter((e) => !e.disabled && e.statuses?.has?.("prone"));
+  if (!down.length || down.some((e) => e.statuses.size > 1)) return false;
+  await actor.deleteEmbeddedDocuments("ActiveEffect", down.map((e) => e.id));
+  if (actor.statuses.has("prone")) return false;
+  await combatant.setFlag(MODULE_ID, "stood", turnStamp());
+  return true;
 }
 
 /** combatTurnChange (GM only acts): at a group's first member, or a lone creature's turn, reset members' movement and Dash, run DAE's turn expiries for the members
@@ -188,7 +204,6 @@ export async function onCombatTurnChange(combat, prior, current) {
     await c.token?.clearMovementHistory?.();
     if (isDash(c)) await c.unsetFlag(MODULE_ID, "dash");
     if (c.getFlag(MODULE_ID, "done")) await c.unsetFlag(MODULE_ID, "done");
-    if (c.getFlag(MODULE_ID, "stood")) await c.unsetFlag(MODULE_ID, "stood");
   }
   const shown = members.filter((c) => !c.token?.hidden); // a GM-hidden token gives nothing away in the public line
   if (shared && shown.length) await ChatMessage.create({ content: L("Turns.Shared", { names: shown.map((c) => c.token?.name ?? c.name).join(", ") }) });

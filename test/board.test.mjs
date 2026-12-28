@@ -138,6 +138,11 @@ test("snapshot: enemies, visibility through walls, paths cut at the budget, occu
   const held = await snapshot(combat, combatantOf(goblin));
   assert.deepEqual([held.me.budget, held.me.speed], [5, 15]); // 30 ft halved, 10 already spent
   delete goblin.actor.appliedEffects;
+  game.combat = { started: true, id: "c", round: 1, turn: 0 }; // stood up from Prone this turn: half the speed gone, the Dash still a full one
+  const risen = combatantOf(goblin), get = risen.getFlag; risen.getFlag = (m, k) => (k === "stood" ? "c:1:0" : get?.call(risen, m, k));
+  const up = await snapshot(combat, risen);
+  assert.deepEqual([up.me.budget, up.me.speed], [5, 30]);
+  game.combat = null;
   assert.deepEqual(b.enemies.map((e) => [e.id, e.visible, e.distance, e.hp, e.maxHp, e.ac, e.saves.dex]), [["rogue", true, 20, 6, 20, 14, 2], ["wizard", false, 20, 10, 10, 15, 2]]);
   assert.deepEqual(b.paths.rogue.slice(0, 3).map((s) => [s.x, s.y, s.cost, s.distance, s.occupied]), [[100, 0, 5, 15, false], [200, 0, 10, 10, true], [300, 0, 15, 5, false]]);
   assert.deepEqual(b.paths.rogue[2].waypoints, [{ x: 100, y: 0, elevation: 0 }, { x: 200, y: 0, elevation: 0 }, { x: 300, y: 0, elevation: 0 }]);

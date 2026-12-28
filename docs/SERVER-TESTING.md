@@ -518,6 +518,13 @@ Result of 7r and 7s on Eldemar (v0.25.0, 2026-12-28): L1-L5, M1-M3 and M6 pass (
 
 Result on Eldemar, v0.25.1, 2026-12-28: N1-N4 pass, no bg3-flow console errors; what had failed in L6, M4 and M5 is fixed. The lost clicks on End turn were the browser tool pressing about 30 px off the button, not the module.
 
+## 7u. Monsters stand up (v0.26.0)
+
+- [ ] R1. A goblin on the autopilot, Prone from the HUD, a PC 25 ft away: at its turn the public line says it stands up, Prone is gone, it walks 15 ft at most and does not attack at disadvantage for being prone. With the PC adjacent it stands and attacks.
+- [ ] R2. Prone through a "base" effect with only that status (Midi adds its own beside it): both go, one line, no console error.
+- [ ] R3. It stays down when also Restrained or Stunned, and under Command (Halt).
+- [ ] R4. Its next turn: the full 30 ft. A player standing up still pays half, that turn only (the flag is now a turn stamp).
+
 ## 8. Report template
 
 ```

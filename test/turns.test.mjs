@@ -573,6 +573,7 @@ test("onStandUp: a player taking Prone off on their turn has paid half the speed
   await onStandUp(effect, {}, "me");
   assert.notEqual(onPreMoveToken(tokenDoc(f), move({ cost: 15 })), false);
   assert.equal(onPreMoveToken(tokenDoc(f), move({ cost: 20 })), false);
+  game.combat.round = 2; assert.notEqual(onPreMoveToken(tokenDoc(f), move({ cost: 30 })), false); // next round: the full speed, nothing to clear
   game.combat = null; delete game.user.id;
 });
 
@@ -588,12 +589,12 @@ test("the reach is drawn in the grid's own shape when the scene has one", () => 
   globalThis.canvas = null; game.combat = null;
 });
 
-test("combatTurnChange on a creature alone on its turn: its movement, Dash, done and stood-up flags are cleared as a group's are, with no shared-turn line", async () => {
-  const solo = combatant("solo", 1, { dash: true }); Object.assign(solo.flags["bg3-flow"], { done: true, stood: true });
+test("combatTurnChange on a creature alone on its turn: its movement, Dash and done flags are cleared as a group's are, with no shared-turn line", async () => {
+  const solo = combatant("solo", 1, { dash: true }); Object.assign(solo.flags["bg3-flow"], { done: true });
   game.users.activeGM = { isSelf: true }; calls.cleared = []; calls.chat = []; calls.flags = [];
   await onCombatTurnChange(combat([g1, solo, g2], 1), { turn: 0 }, { turn: 1, combatantId: "solo" });
   assert.deepEqual(calls.cleared, ["solo"]);
-  assert.deepEqual(calls.flags.map((f) => f[1]).sort(), ["dash", "done", "stood"]);
+  assert.deepEqual(calls.flags.map((f) => f[1]).sort(), ["dash", "done"]);
   assert.equal(calls.chat.length, 0);
   game.users.activeGM = undefined;
 });

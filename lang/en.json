@@ -217,6 +217,7 @@
       "Decision": "<b>{name}</b>: {reason}",
       "Error": "Autopilot stopped for <b>{name}</b>: {error}",
       "Escaped": "<b>{name}</b> has escaped.",
+      "StandsUp": "<b>{name}</b> stands up (half its speed).",
       "Command": "<b>{name}</b> obeys the command \"{word}\".",
       "UnknownCommand": "<b>{name}</b>: command \"{word}\" not understood (approach, drop, flee, grovel, halt): playing as usual.",
       "Controlled": "<b>{name}</b> is charmed or dominated: the DM plays it this turn.",
