@@ -87,18 +87,19 @@ export function onRenderTokenHUD(app, html) {
 /** BG3's End turn button, on every player's screen while a character of theirs is on turn: a press ends their own part, and it then names
  *  who is still to act. The GM has the tracker. */
 export function refreshEndButton() {
-  document.getElementById("bg3-end-turn")?.remove();
-  const combat = game.combat;
-  if (game.user.isGM || !combat?.started || !waitsForAll()) return;
-  if (![...activeIds(combat)].some((id) => combat.combatants.find((c) => c.id === id)?.isOwner)) return;
-  const waiting = waitingFor(combat), mine = waiting.some((c) => c.isOwner);
-  if (!waiting.length) return; // all done: the pointer is about to move
+  const old = document.getElementById("bg3-end-turn"), combat = game.combat;
+  const onTurn = !game.user.isGM && combat?.started && waitsForAll() && [...activeIds(combat)].some((id) => combat.combatants.find((c) => c.id === id)?.isOwner);
+  const waiting = onTurn ? waitingFor(combat) : [], mine = waiting.some((c) => c.isOwner);
+  const text = mine ? L("Turns.EndButton") : L("Turns.WaitingShort", { names: waiting.map(nameOf).join(", ") });
+  if (old && waiting.length && old.textContent === text && old.disabled === !mine) return; // the same button stays: one swapped between press and release loses the click
+  old?.remove();
+  if (!waiting.length) return; // not this player's turn, or all done and the pointer about to move
   const b = document.createElement("button");
   b.id = "bg3-end-turn"; b.type = "button"; b.disabled = !mine;
-  b.textContent = mine ? L("Turns.EndButton") : L("Turns.WaitingShort", { names: waiting.map(nameOf).join(", ") });
+  b.textContent = text;
   // ponytail: a fixed spot above the hotbar; a client setting if it covers another module's bar
   b.style.cssText = `position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:60;width:auto;height:auto;padding:10px 24px;font-size:18px;font-weight:bold;color:#f5e6c8;background:#2b1d12;border:2px solid #b8924a;border-radius:8px;pointer-events:auto;${mine ? "cursor:pointer" : "opacity:.7"}`;
-  b.addEventListener("click", safe(async () => { b.disabled = true; try { await endTurn(combat); } finally { refreshEndButton(); } }));
+  b.addEventListener("click", safe(async () => { b.disabled = true; try { await endTurn(game.combat); } finally { refreshEndButton(); } }));
   document.body.append(b);
 }
 
@@ -171,13 +172,15 @@ export async function onStandUp(effect, _options, userId) {
   if (c) await c.setFlag(MODULE_ID, "stood", true);
 }
 
-/** combatTurnChange (GM only acts): at a group's first member, reset members' movement and Dash, run DAE's turn expiries for the members
+/** combatTurnChange (GM only acts): at a group's first member, or a lone creature's turn, reset members' movement and Dash, run DAE's turn expiries for the members
  *  DAE does not see, announce the shared turn. */
 export async function onCombatTurnChange(combat, prior, current) {
   if (!game.users.activeGM?.isSelf || !combat?.started) return; // one GM acts, however many are connected
   const turns = turnsOf(combat), groups = groupsOf(combat);
-  if (!isGroupStart(groups, turns, current.turn, skipDefeated(combat))) return;
-  const membersOf = (turn) => (turns[turn] ? groupOf(groups, turns[turn].id)?.ids ?? [] : []).map((id) => combat.combatants.find((c) => c.id === id)).filter(Boolean);
+  const shared = !!groupOf(groups, turns[current.turn]?.id);
+  if (shared && !isGroupStart(groups, turns, current.turn, skipDefeated(combat))) return;
+  // A creature alone between two of the other side is its own turn: the same reset, no chat line.
+  const membersOf = (turn) => (turns[turn] ? groupOf(groups, turns[turn].id)?.ids ?? [turns[turn].id] : []).map((id) => combat.combatants.find((c) => c.id === id)).filter(Boolean);
   const members = membersOf(current.turn);
   if (typeof prior?.turn === "number" && prior.turn !== current.turn) await expireShared(membersOf(prior.turn), { kind: "turnEnd", round: prior.round ?? combat.round, turn: prior.turn, skipId: prior.combatantId ?? turns[prior.turn]?.id });
   await expireShared(members, { kind: "turnStart", round: combat.round, turn: current.turn, skipId: current.combatantId ?? combat.combatant?.id });
@@ -188,7 +191,7 @@ export async function onCombatTurnChange(combat, prior, current) {
     if (c.getFlag(MODULE_ID, "stood")) await c.unsetFlag(MODULE_ID, "stood");
   }
   const shown = members.filter((c) => !c.token?.hidden); // a GM-hidden token gives nothing away in the public line
-  if (shown.length) await ChatMessage.create({ content: L("Turns.Shared", { names: shown.map((c) => c.token?.name ?? c.name).join(", ") }) });
+  if (shared && shown.length) await ChatMessage.create({ content: L("Turns.Shared", { names: shown.map((c) => c.token?.name ?? c.name).join(", ") }) });
 }
 
 /** preMoveToken (initiating client): veto off-turn moves and moves beyond the speed budget. */

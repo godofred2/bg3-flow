@@ -22,9 +22,8 @@ export async function applyPreset() {
     else log(`preset: no setting ${ns}.${key}, skipped`);
   }
   if (game.settings.settings.has("cat.automationSources")) { // Gambit's before CPR (10) and Midi (20)
-    const sources = game.settings.get("cat", "automationSources"), gp = sources?.["gambits-premades"];
-    if (gp) await game.settings.set("cat", "automationSources", { ...sources, "gambits-premades": { ...gp, enabled: true, priority: 5 } });
-    else log("preset: CAT does not list Gambit's Premades as a source, skipped");
+    const sources = game.settings.get("cat", "automationSources"), gp = sources?.["gambits-premades"] ?? { pack: false }; // a new world does not list it until someone saves CAT's menu
+    if (game.modules.get("gambits-premades")?.active) await game.settings.set("cat", "automationSources", { ...sources, "gambits-premades": { ...gp, enabled: true, priority: 5 } });
   }
   if (game.settings.settings.has("core.permissions")) { // summons a player casts (Spiritual Weapon) create tokens
     const perms = game.settings.get("core", "permissions") ?? {}, roles = perms.TOKEN_CREATE ?? [];

@@ -88,6 +88,7 @@ test("applyPresetOnce: a world without the preset gets it once, from the lead GM
   let writes = 0;
   game.settings = { settings: new Map(Object.keys(store).map((k) => [k, {}])), get: (n, k) => store[`${n}.${k}`], set: async (n, k, v) => { writes++; store[`${n}.${k}`] = v; } };
   game.users = { activeGM: { isSelf: false } };
+  game.modules = { get: () => ({ active: true }) };
   await applyPresetOnce(); assert.equal(writes, 0);
   game.users.activeGM.isSelf = true;
   await applyPresetOnce();
@@ -97,5 +98,8 @@ test("applyPresetOnce: a world without the preset gets it once, from the lead GM
   assert.equal(store["cat.automationSources"]["gambits-premades"].priority, 5); assert.equal(store["cat.automationSources"]["chris-premades"].priority, 10);
   assert.deepEqual(store["core.permissions"].ACTOR_CREATE, [4]); assert.deepEqual([...store["core.permissions"].TOKEN_CREATE].sort(), [1, 2, 3, 4]);
   const n = writes; await applyPresetOnce(); assert.equal(writes, n);
+  store["cat.automationSources"] = { "chris-premades": { priority: 10 } }; store["bg3-flow.presetVersion"] = 0; // a new world: CAT does not list Gambit's yet
+  await applyPresetOnce();
+  assert.deepEqual(store["cat.automationSources"]["gambits-premades"], { pack: false, enabled: true, priority: 5 });
   game.settings = old; game.users = users;
 });

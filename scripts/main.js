@@ -82,7 +82,7 @@ Hooks.once("init", () => {
   });
 });
 
-Hooks.once("setup", safeSync(slowProne)); // dnd5e fills these tables at init; the actors are prepared after setup
+Hooks.once("init", safeSync(slowProne)); // after dnd5e's own init, which fills these tables; by setup Foundry has frozen the movement actions
 
 Hooks.once("ready", () => {
   const { ok, missing } = depsOk({

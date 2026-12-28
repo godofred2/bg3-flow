@@ -552,6 +552,7 @@ test("refreshEndButton: every player of the shared turn gets End turn, whoever t
   game.user.isGM = false; game.combat = combat([a, b, g1], 0); // the tracker points at a, this client is b's
   refreshEndButton();
   assert.equal(el.textContent, "BG3FLOW.Turns.EndButton"); assert.equal(el.disabled, false);
+  const same = el; refreshEndButton(); assert.equal(el, same); // nothing changed: not swapped under the mouse
   await el.click();
   assert.equal(b.flags["bg3-flow"].done, true);
   assert.equal(el.disabled, true); assert.match(el.textContent, /WaitingShort.*tok-a/);
@@ -585,4 +586,14 @@ test("the reach is drawn in the grid's own shape when the scene has one", () => 
   drawReach();
   assert.deepEqual(drawn, [[-20, -20, 20, 20]]); // 30 ft less the 10 walked
   globalThis.canvas = null; game.combat = null;
+});
+
+test("combatTurnChange on a creature alone on its turn: its movement, Dash, done and stood-up flags are cleared as a group's are, with no shared-turn line", async () => {
+  const solo = combatant("solo", 1, { dash: true }); Object.assign(solo.flags["bg3-flow"], { done: true, stood: true });
+  game.users.activeGM = { isSelf: true }; calls.cleared = []; calls.chat = []; calls.flags = [];
+  await onCombatTurnChange(combat([g1, solo, g2], 1), { turn: 0 }, { turn: 1, combatantId: "solo" });
+  assert.deepEqual(calls.cleared, ["solo"]);
+  assert.deepEqual(calls.flags.map((f) => f[1]).sort(), ["dash", "done", "stood"]);
+  assert.equal(calls.chat.length, 0);
+  game.users.activeGM = undefined;
 });

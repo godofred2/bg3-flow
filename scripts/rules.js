@@ -28,7 +28,7 @@ export function depsOk({ dnd5e, midi, libWrapper, socketlib }) {
 const FAST_FORWARD_ALL = Object.freeze(["attack", "damage", "check", "save", "skill", "tool"]);
 
 /** Raise it whenever the preset changes: every world applies the preset by itself once per number, at the GM's next load. */
-export const PRESET_VERSION = 1;
+export const PRESET_VERSION = 2; // 2: Gambit's as a CAT source in a new world
 /** The rest of the stack, [namespace, key, value]: written only where the module is there and has the setting. */
 export const WORLD_PRESET = Object.freeze([
   ["dnd5e", "initiativeGroupCombatants", false], ["dnd5e", "allowPolymorphing", true], ["dnd5e", "allowSummoning", true],

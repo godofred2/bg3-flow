@@ -507,6 +507,15 @@ Result on Eldemar, v0.23.1, 2026-12-28: J1-J5 and K0-K4 pass, no console errors.
 - [ ] M5. A player takes Prone off on their turn: 15 ft left of 30, with Dash 45. The GM takes it off: 30. Next turn: 30.
 - [ ] M6. Marek (45 ft): the reach is a square of 9 cells each way on a scene with 5 ft diagonals; the ruler reads 45 ft at its edge, straight and diagonal, and the next cell is refused to a player. A gridless scene still shows a circle.
 
+Result of 7r and 7s on Eldemar (v0.25.0, 2026-12-28): L1-L5, M1-M3 and M6 pass (L5 at one window size). Fixed in v0.25.1: slowProne ran at setup, when Foundry has frozen the movement actions (console error, Crawl still charged double while prone); a creature alone on its turn never had its done, Dash, stood-up flags and movement cleared; a new world's CAT sources did not get Gambit's; the End turn button was rebuilt at every refresh and could lose a click (seen in one of two tabs, cause not proven).
+
+## 7t. Fixes (v0.25.1)
+
+- [ ] N1. Load on the GM's and a player's client: no slowProne error. A prone PC (15 ft) crawls 15 ft with the Crawl action; 20 is refused.
+- [ ] N2. A PC alone between two goblins, three rounds: each round End turn shows and works, and Dash, stood up and the movement spent do not carry over.
+- [ ] N3. Real mouse clicks on End turn in both players' tabs, each tab in front, while the other player's token moves.
+- [ ] N4. A throwaway world: Gambit's in CAT's sources, enabled, priority 5, no skipped line for it.
+
 ## 8. Report template
 
 ```
