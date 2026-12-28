@@ -467,6 +467,14 @@ Result of the diagnosis on Eldemar (v0.22.1, 2026-12-27; CAT 0.1.7, CPR 2.1.7, M
 - [ ] I2. CAT's *Placed Area Visibility* on always: Insect Plague cast with no slot and no concentration shows its circle to the GM and to a player on the token layer.
 - [ ] I3. Insect Plague with CPR's automation applied by the Medkit, cast the same way: a creature entering the area, or ending its turn in it, makes the Constitution save and takes the damage.
 
+## 7p. The DM's word on attack rolls (v0.23.0)
+
+- [ ] J1. As the GM, right-click the Fighter: a scales button on the left column; a player's HUD of the same token has none. Pick Disadvantage; Player1 attacks a flanked or prone goblin (advantage by the rules): 2d20kl, one disadvantage, the tooltip names "DM". The next attack is by the rules again and the button is no longer lit.
+- [ ] J2. Straight roll on an attacker with advantage: one d20. Advantage on one with disadvantage: 2d20kh.
+- [ ] J3. By the rules with bonus `-2`, then `1d4`, "every attack until removed" ticked: each attack adds it (the card shows the term) until By the rules with the field empty.
+- [ ] J4. Advantage on a goblin on the autopilot: its attack rolls 2d20kh. No console errors on either client.
+- [ ] J5. A thrown Handaxe with Advantage set: dnd5e's dialog opens; say which button is the default and what each one rolls.
+
 ## 8. Report template
 
 ```

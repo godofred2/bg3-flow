@@ -12,6 +12,7 @@ import { registerFeatures } from "./features.js";
 import { registerGrapple } from "./grapple.js";
 import { registerRunes } from "./runes.js";
 import { registerRites } from "./rites.js";
+import { registerDmRoll } from "./dmroll.js";
 
 export const MODULE_ID = "bg3-flow";
 
@@ -103,6 +104,7 @@ Hooks.once("ready", () => {
   registerGrapple();
   registerRunes();
   registerRites();
+  registerDmRoll();
   game.modules.get(MODULE_ID).api = { toggleDash, startEncounter, markEncounter, runTurn };
   log(`v${game.modules.get(MODULE_ID)?.version} ready`);
 });

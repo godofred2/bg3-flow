@@ -155,6 +155,19 @@
       "NoTokens": "Selecciona antes las fichas enemigas",
       "Spotted": "¡<b>{enemy}</b> ha visto a <b>{name}</b>!"
     },
+    "DmRoll": {
+      "Button": "DM: ventaja, desventaja o bonificador en sus ataques",
+      "Title": "{name}: tiradas de ataque",
+      "Hint": "Tu elección es definitiva: el flanqueo, las condiciones y lo demás no la cambian.",
+      "Bonus": "Bonificador o penalizador (opcional)",
+      "Keep": "Todos los ataques hasta quitarlo (si no, solo el siguiente)",
+      "Advantage": "Ventaja",
+      "Disadvantage": "Desventaja",
+      "Flat": "Tirada normal",
+      "Rules": "Según las reglas",
+      "Source": "DM",
+      "BadBonus": "«{bonus}» no es un bonificador válido. Usa algo como 2, -5 o 1d4."
+    },
     "Rites": {
       "Cost": "{name}: coste de sangre de {rite}"
     },

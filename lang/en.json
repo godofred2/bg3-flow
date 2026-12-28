@@ -155,6 +155,19 @@
       "NoTokens": "Select the enemy tokens first",
       "Spotted": "<b>{enemy}</b> spotted <b>{name}</b>!"
     },
+    "DmRoll": {
+      "Button": "DM: advantage, disadvantage or bonus on its attacks",
+      "Title": "{name}: attack rolls",
+      "Hint": "Your choice is final: flanking, conditions and the rest do not change it.",
+      "Bonus": "Bonus or penalty (optional)",
+      "Keep": "Every attack until removed (otherwise only the next one)",
+      "Advantage": "Advantage",
+      "Disadvantage": "Disadvantage",
+      "Flat": "Straight roll",
+      "Rules": "By the rules",
+      "Source": "DM",
+      "BadBonus": "\"{bonus}\" is not a valid bonus. Use something like 2, -5 or 1d4."
+    },
     "Rites": {
       "Cost": "{name}: blood cost of {rite}"
     },
