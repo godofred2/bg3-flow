@@ -459,6 +459,14 @@ Result of the v0.22.1 run: B4 pass (the effect and the resistance come and go wi
 
 - [x] B4 (v0.22.1). Rite of the Dawn on a weapon: the actor shows an effect "Rite of the Dawn" and resistance to necrotic damage; deleting the enchantment removes both.
 
+## 7o. Growing, Grapple and Insect Plague as reported from the table (v0.22.2)
+
+Result of the diagnosis on Eldemar (v0.22.1, 2026-12-27; CAT 0.1.7, CPR 2.1.7, Midi 14.6.8): Giant's Might works (the bonus action is paid in combat on his turn; out of combat and off turn nothing is, by design). Grapple's circle shows out of combat and on his turn; off turn with a target already marked the picker was skipped: v0.22.2 always picks for Grapple. Letting go: deleting "Grappling X" on the grappler frees the target, for the GM and the owning player. Insect Plague's zone is created with or without the slot and concentration, but CAT's *Placed Area Visibility* ("layer", its default) shows it on the Regions layer only: set it to always. The dnd5e spell's region has no behaviors: it does nothing by itself, CPR's version (CAT's Item Medkit) runs the saves. Do not update CAT to 0.1.12 or later without turning its own *Drag Grappled Creatures* off: it would drag twice.
+
+- [ ] I1 (v0.22.2). In combat, off his turn, with the Ghoul still targeted from before: Grapple shows the orange circle and asks for the creature. A Gambit's opportunity attack off turn still asks for nothing.
+- [ ] I2. CAT's *Placed Area Visibility* on always: Insect Plague cast with no slot and no concentration shows its circle to the GM and to a player on the token layer.
+- [ ] I3. Insect Plague with CPR's automation applied by the Medkit, cast the same way: a creature entering the area, or ending its turn in it, makes the Constitution save and takes the damage.
+
 ## 8. Report template
 
 ```

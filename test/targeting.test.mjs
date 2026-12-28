@@ -37,6 +37,7 @@ test("needsPick: a single-target spell, a touch spell or a weapon attack asks fo
   assert.deepEqual(needsPick({ activity: act({ type: "utility", affects: "creature", count: "1", units: "ft", value: 5, item: { type: "feat", identifier: "grapple", name: "Grapple" } }), targeted: 0 }), { count: 1, range: 5, self: false }); // Grapple: never yourself (a mis-click left the Fighter grappling itself)
   assert.deepEqual(needsPick({ activity: act(), targeted: 1 }), { count: 1, range: 60, self: true }); // the last use's target still marked: picked again (a heal, then an attack, both went to the ally)
   assert.equal(needsPick({ activity: act(), targeted: 1, onTurn: false }), null); // off its turn (Gambit's opportunity attack targets for the reacting actor): the targets set stand
+  assert.deepEqual(needsPick({ activity: act({ type: "utility", affects: "creature", count: "1", units: "ft", value: 5, item: { type: "feat", identifier: "grapple", name: "Grapple" } }), targeted: 1, onTurn: false }), { count: 1, range: 5, self: false }); // Grapple off its turn: nothing prompts it, so an old mark never decides
   assert.deepEqual(needsPick({ activity: act(), targeted: 0, onTurn: false }), { count: 1, range: 60, self: true }); // nothing targeted off turn: still picked
   assert.equal(needsPick({ activity: act({ activation: "reaction" }), targeted: 1 }), null); // Counterspell with its target set by the reaction prompt
   assert.equal(needsPick({ activity: act(), targeted: 0, usage: { midiOptions: { targetUuids: ["T.x"] } } }), null); // the autopilot decided

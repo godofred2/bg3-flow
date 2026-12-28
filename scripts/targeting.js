@@ -11,7 +11,8 @@ const L = (key, data) => data ? game.i18n.format(`BG3FLOW.${key}`, data) : game.
  *  reaction, where the targets were set by whoever prompted it (Gambit's opportunity attack, a Counterspell prompt). */
 export function needsPick({ activity, usage, targeted, onTurn = true }) {
   if (game.settings.get(MODULE_ID, "targetPicker") === false || usage?.midiOptions?.targetUuids?.length) return null;
-  if (targeted > 0 && (!onTurn || activity?.activation?.type === "reaction")) return null;
+  const grapple = activity?.item?.system?.identifier === "grapple" || /^(grapple|agarr)/i.test(String(activity?.item?.name ?? "").trim());
+  if (targeted > 0 && ((!onTurn && !grapple) || activity?.activation?.type === "reaction")) return null; // Grapple is prompted by nobody: an old mark never decides it
   if (!activity || activity.target?.template?.type) return null; // an area: the template picks
   const affects = activity.target?.affects?.type ?? "", units = activity.range?.units;
   const creatures = ["creature", "creatureOrObject", "ally", "enemy", "willing", "object"].includes(affects);
@@ -21,8 +22,7 @@ export function needsPick({ activity, usage, targeted, onTurn = true }) {
   const given = parseInt(activity.target?.affects?.count);
   const count = Math.max(1, given || (units === "self" ? 4 : 1)); // no count at range self ("any creatures it covers"): up to four, Enter confirms fewer
   const range = units === "self" ? 5 : ["any", "spec"].includes(units) ? Infinity : rangeOf(activity);
-  const grapple = activity.item?.system?.identifier === "grapple" || /^(grapple|agarr)/i.test(String(activity.item?.name ?? "").trim()); // a mis-click left a Fighter grappling itself
-  return { count, range, self: activity.type !== "attack" && affects !== "enemy" && !!affects && units !== "self" && !grapple }; // blank affects (Engulf), range self or Grapple: never the actor itself
+  return { count, range, self: activity.type !== "attack" && affects !== "enemy" && !!affects && units !== "self" && !grapple }; // blank affects (Engulf), range self or Grapple: never the actor itself (a mis-click left a Fighter grappling itself)
 }
 
 const MORE = /(one|1) additional (creature|target|humanoid|beast|person)|(criatura|objetivo|humanoide|bestia|persona)s? adicional/i;
