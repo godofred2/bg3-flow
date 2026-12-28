@@ -1,7 +1,7 @@
 // Feature 2: BG3 turn flow. Consecutive same-side combatants share a turn; movement is locked off-turn
 // and budgeted on-turn. Groups are derived from combat.turns on every call, never stored.
 import { MODULE_ID, log, safe, safeSync } from "./main.js";
-import { groupBySide, groupOf, jumpTurn, isGroupStart, speedLimit, canMove, isDominated } from "./rules.js";
+import { groupBySide, groupOf, jumpTurn, isGroupStart, speedLimit, canMove, isDominated, isHelpless } from "./rules.js";
 import { isHolding } from "./grapple.js";
 import { dashCost, payAction, turnStamp } from "./economy.js";
 
@@ -179,7 +179,7 @@ export async function onStandUp(effect, _options, userId) {
  *  keeps it down does more than that (an effect with other statuses is a spell's or a feature's to end). Returns whether it did. */
 export async function standUp(combatant) {
   const actor = combatant?.actor;
-  if (!actor?.statuses?.has?.("prone") || actor.statuses.has("incapacitated") || !(actor.system?.attributes?.movement?.speeds?.walk > 0)) return false;
+  if (!actor?.statuses?.has?.("prone") || isHelpless(actor) || !(actor.system?.attributes?.movement?.speeds?.walk > 0)) return false;
   const down = [...(actor.effects ?? [])].filter((e) => !e.disabled && e.statuses?.has?.("prone"));
   if (!down.length || down.some((e) => e.statuses.size > 1)) return false;
   await actor.deleteEmbeddedDocuments("ActiveEffect", down.map((e) => e.id));

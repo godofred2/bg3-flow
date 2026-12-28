@@ -222,3 +222,6 @@ const effectNames = (actor) => [...(actor?.appliedEffects ?? actor?.effects ?? [
 export const isDominated = (actor) => effectNames(actor).some((n) => DOMINATE.test(n));
 /** Under Confusion (or a madness effect so named): the spell's d10 decides its turn. */
 export const isConfused = (actor) => effectNames(actor).some((n) => CONFUSION.test(n));
+
+/** Can take no actions: incapacitated, or a condition that includes it (an effect may carry "stunned" alone). */
+export const isHelpless = (actor) => ["incapacitated", "stunned", "paralyzed", "petrified", "unconscious"].some((s) => actor?.statuses?.has?.(s));

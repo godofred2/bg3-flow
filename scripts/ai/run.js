@@ -3,7 +3,7 @@ import { MODULE_ID, log, safe, safeSync } from "../main.js";
 import { activeIds, lairTurn, standUp } from "../turns.js";
 import { snapshot, lairOf } from "./board.js";
 import { planTurn, pickTarget, splitAtTunnelFighter, commandKind, planCommand, planConfusion, stumbleTo, DIRS } from "./plan.js";
-import { isConfused } from "../rules.js";
+import { isConfused, isHelpless } from "../rules.js";
 import { dropWeapons, pickUpWeapon, droppedWeapons } from "../economy.js";
 import { promptTunnelFighter, tunnelFighterAttack, activeOwner, awaitOrGm } from "../prompts.js";
 
@@ -294,6 +294,7 @@ export async function runTurn(combat, deps = {}) {
         boards[c.id] = board;
         log(brief(board)); // what the planner saw: the first thing to read when a monster does something odd
         if (board.me.hp <= 0) continue; // down before its turn: nothing to play
+        if (isHelpless(c.actor)) { await whisper(L("Autopilot.Helpless", { name: c.token.name })); continue; } // no action, no move, no bonus action: the turn passes
         const cmd = commandOf(c, combat);
         if (cmd) {
           kept.delete(c.id); // one turn's worth
@@ -374,7 +375,7 @@ export async function runTurn(combat, deps = {}) {
       if (escaped.has(c.id)) continue;
       try {
         let board = await snap(combat, c, reserved);
-        if (board.me.hp <= 0) continue; // dropped on the way (an opportunity attack): no action
+        if (board.me.hp <= 0 || isHelpless(c.actor)) continue; // dropped or stunned on the way (an opportunity attack): no action
         if (first.command) { // the command was its turn: no action, no bonus action
           if (first.prone) await c.actor?.toggleStatusEffect?.("prone", { active: true });
           if (first.command === "drop") await dropWeapons(c.actor);
@@ -397,7 +398,7 @@ export async function runTurn(combat, deps = {}) {
         if (done === false) { clean = false; continue; }
         if (first.confused) continue; // the d10 was its turn: no bonus action
         const after = await snap(combat, c, reserved);
-        if (after.me.hp <= 0) continue;
+        if (after.me.hp <= 0 || isHelpless(c.actor)) continue;
         const bonusBoard = { ...after, me: { ...after.me, budget: 0 } };
         const bonus = plan(bonusBoard, { slot: "bonus" });
         if (bonus.actions.length) { const r = await act(c, bonusBoard, bonus); if (r === null) return; if (r === false) clean = false; }
@@ -424,7 +425,7 @@ export async function runLair(combat, deps = {}) {
   let used = false; // a skipped lair action was not used: nothing to remember, the no-repeat rule lifts
   const act = actWith({ combat, reserved, stale, snap, pick, use: async (...a) => { used = true; return use(...a); }, pause: async (o) => { const r = await pause(o); return r === "manual" ? "skip" : r; } });
   const members = combat.turns.filter((c) => c.token && c.token.parent?.id === canvas.scene?.id && !c.actor?.hasPlayerOwner && !c.isDefeated
-    && (c.actor?.system?.attributes?.hp?.value ?? 0) > 0 && lairOf(c.actor)); // read from the sheet: no snapshot for a monster without a lair
+    && (c.actor?.system?.attributes?.hp?.value ?? 0) > 0 && !isHelpless(c.actor) && lairOf(c.actor)); // read from the sheet: no snapshot for a monster without a lair
   for (const c of members) {
     if (stale()) return;
     try {

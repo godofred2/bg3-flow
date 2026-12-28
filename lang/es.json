@@ -217,6 +217,7 @@
       "Decision": "<b>{name}</b>: {reason}",
       "Error": "Piloto detenido para <b>{name}</b>: {error}",
       "Escaped": "<b>{name}</b> ha escapado.",
+      "Helpless": "<b>{name}</b> está incapacitado: pierde el turno.",
       "StandsUp": "<b>{name}</b> se levanta (media velocidad).",
       "Command": "<b>{name}</b> obedece la orden \"{word}\".",
       "UnknownCommand": "<b>{name}</b>: orden \"{word}\" no reconocida (acércate, suelta, huye, arrodíllate, alto): juega con normalidad.",

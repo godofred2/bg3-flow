@@ -1013,3 +1013,16 @@ test("runTurn: a prone monster stands up before it plans, and plans on a fresh b
   assert.equal(up.flags["bg3-flow"].stood, "cmb:1:0");
   assert.equal(calls.chat.filter((m) => m.content.includes("StandsUp")).length, 1);
 });
+
+test("runTurn: an incapacitated monster (or one with stunned alone) neither moves nor acts, the GM is told and the turn passes; one stunned on its way does not attack", async () => {
+  reset();
+  const g1 = combatant("g1"), g2 = combatant("g2"), g3 = combatant("g3"), pc = combatant("pc", { disposition: 1, playerOwner: true });
+  g1.actor.statuses = new Set(["incapacitated"]); g2.actor.statuses = new Set(["stunned"]); g3.actor.statuses = new Set();
+  const move = g3.token.move; g3.token.move = async (...a) => { g3.actor.statuses.add("stunned"); return move(...a); };
+  const combat = makeCombat([g1, g2, g3, pc]);
+  await runTurn(combat, deps({ plans: { g1: attackPlan(), g2: attackPlan(), g3: attackPlan() } }));
+  assert.deepEqual([...new Set(moves.map((m) => m[0]))], ["g3"]);
+  assert.deepEqual(uses, []);
+  assert.equal(calls.chat.filter((m) => m.whisper && m.content.includes("Helpless")).length, 2);
+  assert.equal(combat.nextTurns, 1);
+});

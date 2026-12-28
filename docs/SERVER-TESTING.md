@@ -520,10 +520,18 @@ Result on Eldemar, v0.25.1, 2026-12-28: N1-N4 pass, no bg3-flow console errors; 
 
 ## 7u. Monsters stand up (v0.26.0)
 
-- [ ] R1. A goblin on the autopilot, Prone from the HUD, a PC 25 ft away: at its turn the public line says it stands up, Prone is gone, it walks 15 ft at most and does not attack at disadvantage for being prone. With the PC adjacent it stands and attacks.
-- [ ] R2. Prone through a "base" effect with only that status (Midi adds its own beside it): both go, one line, no console error.
-- [ ] R3. It stays down when also Restrained or Stunned, and under Command (Halt).
-- [ ] R4. Its next turn: the full 30 ft. A player standing up still pays half, that turn only (the flag is now a turn stamp).
+- [x] R1. A goblin on the autopilot, Prone from the HUD, a PC 25 ft away: at its turn the public line says it stands up, Prone is gone, it walks 15 ft at most and does not attack at disadvantage for being prone. With the PC adjacent it stands and attacks.
+- [x] R2. Prone through a "base" effect with only that status (Midi adds its own beside it): both go, one line, no console error.
+- [x] R3. It stays down when also Restrained or Stunned, and under Command (Halt).
+- [x] R4. Its next turn: the full 30 ft. A player standing up still pays half, that turn only (the flag is now a turn stamp).
+
+Result on Eldemar, v0.26.0, 2026-12-28: R1-R4 pass, no console errors (the goblins shot or stood adjacent, so none walked after getting up). R3 showed an older gap: a stunned goblin on the autopilot still attacked. Fixed in v0.26.1.
+
+## 7v. Incapacitated monsters (v0.26.1)
+
+- [ ] T1. A goblin on the autopilot, adjacent to a PC, Stunned from the HUD: no move, no attack, a whisper to the GM that it loses its turn, the turn passes by itself. The same with Incapacitated, Paralyzed and Unconscious, and with a "base" effect with stunned alone.
+- [ ] T2. Two goblins sharing the turn, one stunned: the other plays. The stun removed: the next turn is normal.
+- [ ] T3. A prone goblin with only its Scimitar, a PC 25 ft away: it stands up and walks 15 ft at most without a Dash.
 
 ## 8. Report template
 
