@@ -475,6 +475,16 @@ Result of the diagnosis on Eldemar (v0.22.1, 2026-12-27; CAT 0.1.7, CPR 2.1.7, M
 - [ ] J4. Advantage on a goblin on the autopilot: its attack rolls 2d20kh. No console errors on either client.
 - [ ] J5. A thrown Handaxe with Advantage set: dnd5e's dialog opens; say which button is the default and what each one rolls.
 
+## 7q. Conditions put by spells and features (v0.23.1)
+
+Midi's *Apply condition rules* reaches only effects of type "condition" (the token HUD's); a stun from an item's effect (CPR's Stunning Strike) had the status and none of its rules. v0.23.1 adds them at creation. Effects already on a creature stay as they were: put them again.
+
+- [ ] K0. Eldemar's Midi settings: optionalRulesEnabled, optionalRules.conditionRules, optionalRules.invisAdvantage, optionalRules.nearbyFoe.
+- [ ] K1. Stunned from the token HUD on a goblin: a melee attack from an adjacent, unblinded PC in bright light rolls 2d20kh. Report the effect's type and system.changes, and the attack tooltip's advantage and disadvantage reasons.
+- [ ] K2. Stunned from an item's effect (Stunning Strike, or any feature whose effect has the status): same roll; the effect's type is "base" and its changes include flags.midi-qol.grants.advantage.attack.all and the two failed saves.
+- [ ] K3. Restrained from an item (Web, Entangle or the cube): attacks against it at advantage, its own at disadvantage; removing the effect removes both.
+- [ ] K4. A ranged attack on a stunned goblin with another foe within 5 ft of the shooter: one d20 (they cancel), as the rules have it.
+
 ## 8. Report template
 
 ```

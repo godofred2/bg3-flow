@@ -47,7 +47,38 @@ export function wantsSlotDialog(activity, usage) {
   return Object.values(activity.actor?.system?.spells ?? {}).some((s) => s?.value > 0 && s?.level > level);
 }
 
+const midiFlag = (key, value = "true") => ({ key: `flags.midi-qol.${key}`, type: "custom", value });
+const NEAR = "getDistance(workflow.rangeDetails?.attackingToken ?? workflow.token, workflow.targets.first())";
+const ATTACK_DIS = { key: "system.rolls.attack.mode", type: "add", value: "-1" }, GRANTS_ADV = midiFlag("grants.advantage.attack.all"), CRIT_NEAR = midiFlag("grants.critical.range", "5");
+const FAIL_STR_DEX = ["str", "dex"].map((id) => ({ key: `system.abilities.${id}.save.roll.fail`, type: "override", value: "true" }));
+// Midi 14.6.8's own table (lib/conditionRules.ts). Poisoned, exhaustion and blinded are left out: dnd5e and Midi read those from the actor's statuses.
+const CONDITIONS = {
+  frightened: [ATTACK_DIS, { key: "system.rolls.ability.check.mode", type: "add", value: "-1" }],
+  paralyzed: [...FAIL_STR_DEX, GRANTS_ADV, CRIT_NEAR], unconscious: [...FAIL_STR_DEX, GRANTS_ADV, CRIT_NEAR],
+  petrified: [...FAIL_STR_DEX, GRANTS_ADV], stunned: [...FAIL_STR_DEX, GRANTS_ADV],
+  prone: [ATTACK_DIS, midiFlag("grants.advantage.attack.all", `${NEAR} <= 5`), midiFlag("grants.disadvantage.attack.all", `${NEAR} > 5`)],
+  restrained: [ATTACK_DIS, GRANTS_ADV]
+};
+/** Midi's "Apply condition rules" only reaches effects of type "condition" (the token HUD's): a stun put by a spell or feature (CPR's Stunning
+ *  Strike) is a plain effect with the status, and gave no advantage. Its changes with the missing rules added, or null: a condition effect
+ *  (Midi's), the rule off, already done, nothing to add. A rule the effect carries itself is not repeated. */
+export function conditionChanges(effect) {
+  const midi = game.settings.get("midi-qol", "ConfigSettings");
+  if (!midi?.optionalRulesEnabled || !midi.optionalRules?.conditionRules || effect.type === "condition" || effect.flags?.["midi-qol"]?.conditionRules) return null;
+  const own = effect.system?.changes ?? [], seen = new Set(own.map((c) => `${c.key}|${c.value}`)), add = [];
+  for (const c of [...(effect.statuses ?? [])].flatMap((s) => CONDITIONS[s] ?? [])) {
+    const id = `${c.key}|${c.value}`;
+    if (!seen.has(id)) { seen.add(id); add.push({ ...c }); }
+  }
+  return add.length ? [...own, ...add] : null;
+}
+
 export function registerHouseRules() {
+  Hooks.on("preCreateActiveEffect", safeSync((effect) => {
+    if (effect.parent?.documentName !== "Actor") return; // an item's own effect stays as written: its copy on the creature gets the rules
+    const changes = conditionChanges(effect.toObject());
+    if (changes) effect.updateSource({ "system.changes": changes, "flags.midi-qol.conditionRules": true });
+  }));
   Hooks.on("preCreateActiveEffect", safeSync((effect) => {
     if (game.settings.get(MODULE_ID, "enlargeStrength") === false) return;
     const src = effect.toObject(); // the source form: conditions as strings, not dnd5e's Filter instances

@@ -97,3 +97,19 @@ test("registerHouseRules: dnd5e.preUseActivity turns the usage dialog back on fo
   hooks["dnd5e.preUseActivity"](spell({ activation: "reaction" }), use, dialog, {});
   assert.equal(dialog.configure, false);
 });
+
+test("conditionChanges: a stun from an item's effect gets Midi's condition rules; Midi's own condition effects, done ones and the rule off do not", async () => {
+  const { conditionChanges } = await import("../scripts/houserules.js");
+  const get = game.settings.get, rules = { optionalRulesEnabled: true, optionalRules: { conditionRules: true } };
+  game.settings.get = (m, k) => (m === "midi-qol" ? rules : get(m, k));
+  const stun = (o = {}) => ({ type: "base", statuses: ["stunned"], system: { changes: [] }, ...o }), keys = (e) => conditionChanges(e)?.map((c) => c.key);
+  assert.deepEqual(keys(stun()), ["system.abilities.str.save.roll.fail", "system.abilities.dex.save.roll.fail", "flags.midi-qol.grants.advantage.attack.all"]);
+  assert.equal(keys(stun({ statuses: ["paralyzed", "stunned"] })).length, 4); // no rule twice; the critical at 5 ft
+  const own = { key: "system.attributes.ac.bonus", type: "add", value: "-2" };
+  assert.deepEqual(conditionChanges(stun({ system: { changes: [own] } }))[0], own); // the effect's own changes stay
+  assert.equal(conditionChanges(stun({ type: "condition" })), null);
+  assert.equal(conditionChanges(stun({ statuses: ["incapacitated", "grappled"] })), null); // no attack rule in the book
+  assert.equal(conditionChanges(stun({ flags: { "midi-qol": { conditionRules: true } } })), null);
+  rules.optionalRules.conditionRules = false; assert.equal(conditionChanges(stun()), null);
+  game.settings.get = get;
+});
