@@ -101,7 +101,46 @@ export async function onTargetingComplete(workflow) {
   log(`friend-or-foe: ${choice}, keeping ${kept.length}/${tokens.length} targets`);
 }
 
+// Spells whose zone hurts whoever enters it or ends its turn there, and whose dnd5e data places the zone with nothing in it.
+// ponytail: the one reported; Cloudkill and the like would need their own turn trigger next to the identifier.
+const ZONES = new Set(["insect-plague"]);
+
+/** The zone's repeat save: the spell's own (SRD 2014), or one made from the cast's save, once, kept on the item and hidden from the use dialog. */
+async function repeatSave(cast) {
+  const item = cast.item, find = () => [...item.system.activities].find((a) => a.id !== cast.id && a.type === "save" && a.activation?.type === "special");
+  if (find()) return find();
+  const { _id, ...data } = cast.toObject();
+  await item.createActivity("save", { ...data, name: `${item.name}: ${L("Zone.Repeat")}`, behaviors: [], effects: [],
+    activation: { type: "special", override: true }, consumption: { spellSlot: false, targets: [] }, duration: { units: "inst", concentration: false, override: true },
+    range: { units: "any", override: true }, target: { template: { type: "" }, affects: { type: "creature", count: "1" }, prompt: false, override: true },
+    midiProperties: { ...data.midiProperties, automationOnly: true, otherActivityCompatible: false } }, { renderSheet: false });
+  return find();
+}
+
+/** createRegion (lead GM: players cannot write behaviours): the zone of a listed spell gets Midi's region rules, however it was cast (no slot,
+ *  no concentration). CPR's version runs through CAT, and rules set up by hand on the activity through Midi: those are left alone.
+ *  The cast itself has already rolled for whoever was inside, hence activationEntry false. */
+export async function onCreateRegion(region) {
+  const { activity: uuid, spellLevel } = region.flags?.dnd5e ?? {};
+  if (!uuid || !game.users.activeGM?.isSelf) return;
+  const cat = region.flags.cat ?? {};
+  if (cat.activities?.length || cat.macros?.length) return;
+  const cast = await fromUuid(uuid), item = cast?.item;
+  if (!ZONES.has(item?.identifier) || cast.type !== "save" || cast.regionBehavior?.enabled) return;
+  const repeat = await repeatSave(cast);
+  if (!repeat) return;
+  const behavior = (triggers, oncePerTurn) => ({ type: "midi-qol.regionActivity", name: item.name, system: {
+    sourceItemUuid: item.uuid, sourceActorUuid: item.actor?.uuid ?? "", castLevel: spellLevel ?? item.system.level ?? 0,
+    rules: triggers.map((trigger) => ({ trigger, action: "useActivity", targetUuid: repeat.uuid })),
+    dispositionFilter: 0, excludeSource: false, oncePerTurn, activationEntry: false } });
+  // 2024 saves once per turn in all; in 2014 entering (the first time in a turn) and ending the turn inside each ask for it.
+  await region.createEmbeddedDocuments("RegionBehavior", item.system.source?.rules === "2024" ? [behavior(["entry", "turnEnd"], true)]
+    : [behavior(["entry"], true), behavior(["turnEnd"], false)]);
+  log(`zone rules: ${item.name}`);
+}
+
 export function registerAutomation() {
+  Hooks.on("createRegion", safe(onCreateRegion));
   setTimeout(safe(applyPresetOnce), 0); // after the other modules' ready hooks: some register their settings there
   Hooks.on("midi-qol.preTargetingV2", safe(onPreTargeting));
   Hooks.on("midi-qol.targetingComplete", safe(onTargetingComplete));

@@ -103,3 +103,37 @@ test("applyPresetOnce: a world without the preset gets it once, from the lead GM
   assert.deepEqual(store["cat.automationSources"]["gambits-premades"], { pack: false, enabled: true, priority: 5 });
   game.settings = old; game.users = users;
 });
+
+test("onCreateRegion: a plain Insect Plague's zone gets Midi's rules (2014: entering once per turn, and ending the turn, apart; 2024: once per turn in all), its missing repeat save is added once, and a zone CAT or Midi already runs is left alone", async () => {
+  const { onCreateRegion } = await import("../scripts/automation.js");
+  const users = game.users, from = globalThis.fromUuid;
+  game.users = { activeGM: { isSelf: true } };
+  const setup = ({ rules = "2014", repeat = true, identifier = "insect-plague", regionBehavior } = {}) => {
+    const cast = { id: "cast", type: "save", uuid: "I.cast", activation: { type: "action" }, regionBehavior, toObject: () => ({ _id: "cast", type: "save", save: { ability: ["con"] }, damage: { parts: [1] }, behaviors: [1], consumption: { spellSlot: true } }) };
+    const item = { name: "Insect Plague", uuid: "I", identifier, actor: { uuid: "A" }, system: { level: 5, source: { rules }, activities: [cast] }, made: [],
+      async createActivity(type, data) { this.made.push(data); this.system.activities.push({ id: "new", uuid: "I.new", type, activation: data.activation }); } };
+    if (repeat) item.system.activities.push({ id: "rep", uuid: "I.rep", type: "save", activation: { type: "special" } });
+    cast.item = item;
+    globalThis.fromUuid = async (u) => (u === "I.cast" ? cast : null);
+    return item;
+  };
+  const region = (cat) => ({ flags: { dnd5e: { activity: "I.cast", spellLevel: 6 }, ...(cat ? { cat } : {}) }, made: [], async createEmbeddedDocuments(_t, d) { this.made.push(...d); } });
+  const run = async (r) => { await onCreateRegion(r); return r.made.map((b) => b.system); };
+
+  setup();
+  let got = await run(region());
+  assert.deepEqual(got.map((s) => [s.rules.map((r) => r.trigger).join(), s.oncePerTurn]), [["entry", true], ["turnEnd", false]]);
+  assert.ok(got.every((s) => s.rules.every((r) => r.targetUuid === "I.rep") && s.castLevel === 6 && s.dispositionFilter === 0 && s.excludeSource === false && s.activationEntry === false && s.sourceActorUuid === "A"));
+
+  const item = setup({ rules: "2024", repeat: false });
+  got = await run(region());
+  assert.deepEqual(got.map((s) => [s.rules.map((r) => r.trigger).join(), s.oncePerTurn, s.rules[0].targetUuid]), [["entry,turnEnd", true, "I.new"]]);
+  assert.equal(item.made[0]._id, undefined); assert.equal(item.made[0].consumption.spellSlot, false); assert.deepEqual(item.made[0].damage, { parts: [1] });
+  await run(region()); assert.equal(item.made.length, 1); // cast again: the same activity
+
+  setup(); assert.deepEqual(await run(region({ activities: [{ uuid: "x" }] })), []); // CPR's version
+  setup({ regionBehavior: { enabled: true } }); assert.deepEqual(await run(region()), []); // set up by hand
+  setup({ identifier: "fireball" }); assert.deepEqual(await run(region()), []);
+  setup(); game.users.activeGM.isSelf = false; assert.deepEqual(await run(region()), []);
+  game.users = users; globalThis.fromUuid = from;
+});

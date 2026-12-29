@@ -176,3 +176,10 @@ test("pickTargets with keep: the targets already marked stay (nothing cleared, t
   game.user.targets = new Set();
   globalThis.canvas = { ready: true, dimensions: { size: 100, distance: 5 }, scene: { id: "scene" } };
 });
+
+test("needsPick: CPR's walls (a save at 120 ft with neither a target type nor a template: its macro draws the wall) ask for no target; touch spells of that shape and a monster's save at reach do; a use given its targets by a region asks nothing", () => {
+  assert.equal(needsPick({ activity: act({ affects: "", count: "", value: 120 }), targeted: 0 }), null); // Wall of Fire
+  assert.equal(needsPick({ activity: act({ affects: "", units: "touch", value: null }), targeted: 0 }).range, 5); // Bestow Curse
+  assert.equal(needsPick({ activity: act({ affects: "", value: 5, item: { type: "feat" } }), targeted: 0 }).count, 1); // Engulf
+  assert.equal(needsPick({ activity: act({ units: "spec", activation: "special" }), targeted: 0, usage: { midiOptions: { targetsToUse: new Set([{ id: "t" }]) } } }), null);
+});

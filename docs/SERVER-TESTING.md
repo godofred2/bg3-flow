@@ -535,6 +535,18 @@ Result on Eldemar, v0.26.0, 2026-12-28: R1-R4 pass, no console errors (the gobli
 
 Result on Eldemar, v0.26.1, 2026-12-28: T1-T3 pass, no bg3-flow console errors. Taking Unconscious off in the HUD leaves the Prone that came with it: the monster gets up on its next turn.
 
+## 7w. Insect Plague's zone and Wall of Fire's target (v0.27.0)
+
+- [ ] V0. In the caster's Insect Plague, note which version it is: activities, `flags.cat.automation`, `system.source.rules`. After a cast, list the zone's behaviors (`canvas.scene.regions.contents.at(-1).behaviors.map(b => [b.type, b.system])`) and its `flags.cat.activities`.
+- [ ] V1. In a combat, Insect Plague over one goblin: that goblin saves once for the cast, no second save as the zone appears.
+- [ ] V2. Another goblin walks in on its turn: one Constitution save, 4d10 piercing (half on a success), no target circle for anybody. Out and in again the same turn: nothing more. It ends its turn inside: it saves again (2014 rules).
+- [ ] V3. The same with an ally, with no combat, and cast by a player with the GM connected.
+- [ ] V4. Cast with no slot and no concentration: the zone still does V2. Cast with a 6th-level slot: 5d10.
+- [ ] V5. Two creatures sharing the turn, both ending it inside the zone: each saves, once. The same inside a Wall of Fire (CPR's, through CAT).
+- [ ] V6. CPR's version of Insect Plague (Medkit): entering costs one save, not two; the zone has no `midi-qol.regionActivity` behavior.
+- [ ] V7. Wall of Fire, from the sheet, nothing targeted: no orange circle and no target asked, the wall is drawn at once, wall and ring. Creatures entering it take the damage.
+- [ ] V8. Regression: Sacred Flame and a weapon attack still ask for their target.
+
 ## 8. Report template
 
 ```

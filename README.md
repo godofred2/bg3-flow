@@ -73,6 +73,8 @@ The answer is written into the Midi region behaviour created by that cast (its d
 
 Spirit Guardians, Moonbeam, Cloud of Daggers and similar spells damage whoever starts a turn inside or walks in. Midi 14 does this with a **Region behaviour** on the spell's activity. Nothing in this module replaces it; you only need the spells set up.
 
+**Insect Plague needs no setup** (v0.27.0): whatever the import, its zone asks for the Constitution save of whoever enters it (once per turn) or ends its turn in it, allies and caster included, also when cast with no slot and no concentration. CPR's version keeps its own automation. A spell whose import brings no repeat save (2024) gets one on the item, hidden from the use dialog, the first time it is cast.
+
 **Fastest path:** import the spell from Midi's sample items compendium (Compendium Packs, Midi QOL sample items). Spirit Guardians and Moonbeam there already carry the region behaviour. Replace the copy on the character sheet with the imported one.
 
 **By hand**, on the activity that places the area:

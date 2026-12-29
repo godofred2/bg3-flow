@@ -157,6 +157,9 @@
       "NoTokens": "Select the enemy tokens first",
       "Spotted": "<b>{enemy}</b> spotted <b>{name}</b>!"
     },
+    "Zone": {
+      "Repeat": "in the area"
+    },
     "Spiritual": {
       "Attack": "{name}: attack",
       "Hint": "Bonus action: move the weapon up to 20 feet (drag its token) and attack a creature within 5 feet of it. It spends no spell slot. It goes away when the spell ends.",

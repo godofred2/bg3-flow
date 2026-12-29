@@ -157,6 +157,9 @@
       "NoTokens": "Selecciona antes las fichas enemigas",
       "Spotted": "¡<b>{enemy}</b> ha visto a <b>{name}</b>!"
     },
+    "Zone": {
+      "Repeat": "en la zona"
+    },
     "Spiritual": {
       "Attack": "{name}: atacar",
       "Hint": "Acción adicional: mueve el arma hasta 20 pies (arrastra su ficha) y ataca a una criatura a 5 pies de ella. No gasta espacio de conjuro. Desaparece cuando el conjuro termina.",

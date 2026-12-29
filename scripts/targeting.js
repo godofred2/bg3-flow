@@ -11,7 +11,7 @@ const L = (key, data) => data ? game.i18n.format(`BG3FLOW.${key}`, data) : game.
  *  Targets left marked from the last use are picked again (a heal, then an attack: both went to the ally), except off the actor's turn or for a
  *  reaction, where the targets were set by whoever prompted it (Gambit's opportunity attack, a Counterspell prompt). */
 export function needsPick({ activity, usage, targeted, onTurn = true }) {
-  if (game.settings.get(MODULE_ID, "targetPicker") === false || usage?.midiOptions?.targetUuids?.length) return null;
+  if (game.settings.get(MODULE_ID, "targetPicker") === false || usage?.midiOptions?.targetUuids?.length || usage?.midiOptions?.targetsToUse?.size) return null; // targetsToUse: a region's rule hands over whoever walked in
   const grapple = activity?.item?.system?.identifier === "grapple" || /^(grapple|agarr)/i.test(String(activity?.item?.name ?? "").trim());
   if (targeted > 0 && ((!onTurn && !grapple) || activity?.activation?.type === "reaction")) return null; // Grapple is prompted by nobody: an old mark never decides it
   if (!activity || activity.target?.template?.type) return null; // an area: the template picks
@@ -19,7 +19,9 @@ export function needsPick({ activity, usage, targeted, onTurn = true }) {
   const creatures = ["creature", "creatureOrObject", "ally", "enemy", "willing", "object"].includes(affects);
   if (affects === "self" || (units === "self" && !creatures)) return null; // range self with creature targets (the 2024 Engulf: what the monster covers) is asked within reach
   // Nothing to aim at (a weapon's attack leaves affects blank), except a save at reach with no target type (the SRD Engulf): Midi would aim it at the monster itself.
-  if (!affects && activity.type !== "attack" && !(activity.type === "save" && ["touch", "ft"].includes(units))) return null;
+  // A spell of that shape at a distance is one of CPR's walls (Wall of Fire, Wind Wall...): its macro has the caster draw it.
+  const reachSave = activity.type === "save" && (units === "touch" || (units === "ft" && activity.item?.type !== "spell"));
+  if (!affects && activity.type !== "attack" && !reachSave) return null;
   const given = parseInt(activity.target?.affects?.count);
   const count = Math.max(1, given || (units === "self" ? 4 : 1)); // no count at range self ("any creatures it covers"): up to four, Enter confirms fewer
   const range = units === "self" ? 5 : ["any", "spec"].includes(units) ? Infinity : rangeOf(activity);
