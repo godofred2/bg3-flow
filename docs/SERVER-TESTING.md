@@ -535,7 +535,7 @@ Result on Eldemar, v0.26.0, 2026-12-28: R1-R4 pass, no console errors (the gobli
 
 Result on Eldemar, v0.26.1, 2026-12-28: T1-T3 pass, no bg3-flow console errors. Taking Unconscious off in the HUD leaves the Prone that came with it: the monster gets up on its next turn.
 
-## 7w. Insect Plague's zone and Wall of Fire's target (v0.27.0)
+## 7w. Insect Plague's zone and Wall of Fire's target (v0.27.1)
 
 - [ ] V0. In the caster's Insect Plague, note which version it is: activities, `flags.cat.automation`, `system.source.rules`. After a cast, list the zone's behaviors (`canvas.scene.regions.contents.at(-1).behaviors.map(b => [b.type, b.system])`) and its `flags.cat.activities`.
 - [ ] V1. In a combat, Insect Plague over one goblin: that goblin saves once for the cast, no second save as the zone appears.

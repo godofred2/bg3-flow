@@ -104,7 +104,7 @@ test("applyPresetOnce: a world without the preset gets it once, from the lead GM
   game.settings = old; game.users = users;
 });
 
-test("onCreateRegion: a plain Insect Plague's zone gets Midi's rules (2014: entering once per turn, and ending the turn, apart; 2024: once per turn in all), its missing repeat save is added once, and a zone CAT or Midi already runs is left alone", async () => {
+test("onCreateRegion: a plain Insect Plague's zone gets Midi's rules (entering once per turn, and ending the turn, apart: 2014, also for a 2024 copy), its missing repeat save is added once, and a zone CAT or Midi already runs is left alone", async () => {
   const { onCreateRegion } = await import("../scripts/automation.js");
   const users = game.users, from = globalThis.fromUuid;
   game.users = { activeGM: { isSelf: true } };
@@ -127,7 +127,7 @@ test("onCreateRegion: a plain Insect Plague's zone gets Midi's rules (2014: ente
 
   const item = setup({ rules: "2024", repeat: false });
   got = await run(region());
-  assert.deepEqual(got.map((s) => [s.rules.map((r) => r.trigger).join(), s.oncePerTurn, s.rules[0].targetUuid]), [["entry,turnEnd", true, "I.new"]]);
+  assert.deepEqual(got.map((s) => [s.rules.map((r) => r.trigger).join(), s.oncePerTurn, s.rules[0].targetUuid]), [["entry", true, "I.new"], ["turnEnd", false, "I.new"]]);
   assert.equal(item.made[0]._id, undefined); assert.equal(item.made[0].consumption.spellSlot, false); assert.deepEqual(item.made[0].damage, { parts: [1] });
   await run(region()); assert.equal(item.made.length, 1); // cast again: the same activity
 

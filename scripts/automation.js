@@ -129,13 +129,12 @@ export async function onCreateRegion(region) {
   if (!ZONES.has(item?.identifier) || cast.type !== "save" || cast.regionBehavior?.enabled) return;
   const repeat = await repeatSave(cast);
   if (!repeat) return;
-  const behavior = (triggers, oncePerTurn) => ({ type: "midi-qol.regionActivity", name: item.name, system: {
+  const behavior = (trigger, oncePerTurn) => ({ type: "midi-qol.regionActivity", name: item.name, system: {
     sourceItemUuid: item.uuid, sourceActorUuid: item.actor?.uuid ?? "", castLevel: spellLevel ?? item.system.level ?? 0,
-    rules: triggers.map((trigger) => ({ trigger, action: "useActivity", targetUuid: repeat.uuid })),
+    rules: [{ trigger, action: "useActivity", targetUuid: repeat.uuid }],
     dispositionFilter: 0, excludeSource: false, oncePerTurn, activationEntry: false } });
-  // 2024 saves once per turn in all; in 2014 entering (the first time in a turn) and ending the turn inside each ask for it.
-  await region.createEmbeddedDocuments("RegionBehavior", item.system.source?.rules === "2024" ? [behavior(["entry", "turnEnd"], true)]
-    : [behavior(["entry"], true), behavior(["turnEnd"], false)]);
+  // The table plays by 2014, whatever the copy on the sheet: entering (the first time in a turn) and ending the turn inside each ask for the save.
+  await region.createEmbeddedDocuments("RegionBehavior", [behavior("entry", true), behavior("turnEnd", false)]);
   log(`zone rules: ${item.name}`);
 }
 
