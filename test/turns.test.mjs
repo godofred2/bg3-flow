@@ -291,7 +291,7 @@ test("registerTurns wraps Token#_refreshTurnMarker through libWrapper (MIXED) an
   globalThis.libWrapper = { register: (...a) => regs.push(a) };
   const on = Hooks.on; Hooks.on = (name) => hooks.push(name);
   try { registerTurns(); } finally { Hooks.on = on; delete globalThis.libWrapper; }
-  assert.deepEqual([regs[0][0], regs[0][1], regs[0][3]], ["bg3-flow", "foundry.canvas.placeables.Token.prototype._refreshTurnMarker", "MIXED"]);
+  assert.deepEqual(regs.map(([m, path, , type]) => [m, path, type]).sort(), [["bg3-flow", "CONFIG.Combat.documentClass.prototype._onEndTurn", "WRAPPER"], ["bg3-flow", "foundry.canvas.placeables.Token.prototype._refreshTurnMarker", "MIXED"]]);
   for (const h of ["combatTurnChange", "combatStart", "deleteCombat", "updateCombatant", "canvasReady", "createActiveEffect", "deleteActiveEffect"]) assert.ok(hooks.includes(h), h);
 });
 
@@ -597,4 +597,17 @@ test("combatTurnChange on a creature alone on its turn: its movement, Dash and d
   assert.deepEqual(calls.flags.map((f) => f[1]).sort(), ["dash", "done"]);
   assert.equal(calls.chat.length, 0);
   game.users.activeGM = undefined;
+});
+
+test("endSharedTurn: a member Foundry passes over when its group's turn ends has ended its turn too (CAT ignores skipped ends); a defeated one, or one of another side the GM jumped, stays skipped", async () => {
+  const { endSharedTurn } = await import("../scripts/turns.js");
+  const dead = combatant("g3", -1, { defeated: true });
+  const cb = combat([cleric, g1, g2, dead, rogue], 4);
+  cb.previous = { combatantId: "g1" };
+  const end = (c, skipped = true) => { const context = { round: 1, turn: 2, skipped }; endSharedTurn(cb, c, context); return context.skipped; };
+  assert.equal(end(g2), false);
+  assert.equal(end(g1, false), false);
+  assert.equal(end(dead), true);
+  assert.equal(end(cleric), true);
+  cb.previous = null; assert.equal(end(g2), true);
 });

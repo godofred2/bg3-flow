@@ -537,15 +537,24 @@ Result on Eldemar, v0.26.1, 2026-12-28: T1-T3 pass, no bg3-flow console errors. 
 
 ## 7w. Insect Plague's zone and Wall of Fire's target (v0.27.1)
 
-- [ ] V0. In the caster's Insect Plague, note which version it is: activities, `flags.cat.automation`, `system.source.rules`. After a cast, list the zone's behaviors (`canvas.scene.regions.contents.at(-1).behaviors.map(b => [b.type, b.system])`) and its `flags.cat.activities`.
-- [ ] V1. In a combat, Insect Plague over one goblin: that goblin saves once for the cast, no second save as the zone appears.
-- [ ] V2. Another goblin walks in on its turn: one Constitution save, 4d10 piercing (half on a success), no target circle for anybody. Out and in again the same turn: nothing more. It ends its turn inside: it saves again (2014 rules).
-- [ ] V3. The same with an ally, with no combat, and cast by a player with the GM connected.
-- [ ] V4. Cast with no slot and no concentration: the zone still does V2. Cast with a 6th-level slot: 5d10.
+- [x] V0. In the caster's Insect Plague, note which version it is: activities, `flags.cat.automation`, `system.source.rules`. After a cast, list the zone's behaviors (`canvas.scene.regions.contents.at(-1).behaviors.map(b => [b.type, b.system])`) and its `flags.cat.activities`.
+- [x] V1. In a combat, Insect Plague over one goblin: that goblin saves once for the cast, no second save as the zone appears.
+- [x] V2. Another goblin walks in on its turn: one Constitution save, 4d10 piercing (half on a success), no target circle for anybody. Out and in again the same turn: nothing more. It ends its turn inside: it saves again (2014 rules).
+- [x] V3. The same with an ally, with no combat, and cast by a player with the GM connected.
+- [x] V4. Cast with no slot and no concentration: the zone still does V2. Cast with a 6th-level slot: 5d10.
 - [ ] V5. Two creatures sharing the turn, both ending it inside the zone: each saves, once. The same inside a Wall of Fire (CPR's, through CAT).
-- [ ] V6. CPR's version of Insect Plague (Medkit): entering costs one save, not two; the zone has no `midi-qol.regionActivity` behavior.
-- [ ] V7. Wall of Fire, from the sheet, nothing targeted: no orange circle and no target asked, the wall is drawn at once, wall and ring. Creatures entering it take the damage.
-- [ ] V8. Regression: Sacred Flame and a weapon attack still ask for their target.
+- [x] V6. CPR's version of Insect Plague (Medkit): entering costs one save, not two; the zone has no `midi-qol.regionActivity` behavior.
+- [x] V7. Wall of Fire, from the sheet, nothing targeted: no orange circle and no target asked, the wall is drawn at once, wall and ring. Creatures entering it take the damage.
+- [x] V8. Regression: Sacred Flame and a weapon attack still ask for their target.
+
+Result on Eldemar, v0.27.1, 2026-12-28: V0-V4 and V6-V8 pass, no console errors. V5: Insect Plague pass; CPR's Wall of Fire burned only the group's first member, since CAT ignores the turn ends Foundry marks as skipped: fixed in v0.27.2 (7x). With the caster's player online the zone's saves ran on that player's client and took 20 to 60 s each, against a few seconds with only the GM.
+
+## 7x. Turn end for everyone who shares it (v0.27.2)
+
+- [ ] Y1. Two goblins sharing the turn end it in the heat of CPR's Wall of Fire: each takes 5d8, once.
+- [ ] Y2. The same in a plain Insect Plague and in CPR's: each saves once at the end, not twice.
+- [ ] Y3. One goblin of the pair defeated: only the other takes the damage. The GM moving the tracker over creatures of another side burns none of them.
+- [ ] Y4. Two players' characters sharing the turn, each pressing End turn: each takes the damage once, when the turn passes.
 
 ## 8. Report template
 

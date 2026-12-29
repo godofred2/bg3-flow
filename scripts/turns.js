@@ -343,8 +343,18 @@ export function refreshTurnMarkers() {
   for (const t of canvas.tokens?.placeables ?? []) t.renderFlags?.set?.({ refreshTurnMarker: true });
 }
 
+/** Combat#_onEndTurn (lead GM): when the pointer jumps a group, Foundry ends its other members' turns marked `skipped`, and CAT runs nothing for
+ *  those (CPR's Wall of Fire burned only one of two goblins). They did have their turn, so the mark comes off. CAT reads it from this same object
+ *  after the wrapped call, so the order of the wrappers does not matter. ponytail: turn starts keep theirs, Foundry sends them only as the group ends. */
+export function endSharedTurn(combat, combatant, context) {
+  if (!context?.skipped || combatant.isDefeated) return;
+  if (groupOf(groupsOf(combat), combatant.id)?.ids.includes(combat.previous?.combatantId)) context.skipped = false;
+}
+
 export function registerTurns() {
   if (typeof libWrapper !== "undefined") {
+    const endTurnSafe = safeSync(endSharedTurn);
+    libWrapper.register(MODULE_ID, "CONFIG.Combat.documentClass.prototype._onEndTurn", function (wrapped, combatant, context, ...args) { endTurnSafe(this, combatant, context); return wrapped(combatant, context, ...args); }, "WRAPPER");
     libWrapper.register(MODULE_ID, "foundry.canvas.placeables.Token.prototype._refreshTurnMarker", function (wrapped, ...args) { return refreshTurnMarker(this, () => wrapped(...args)); }, "MIXED");
   }
   for (const h of ["combatTurnChange", "combatStart", "deleteCombat", "updateCombatant", "canvasReady", "createActiveEffect", "deleteActiveEffect"]) Hooks.on(h, safe(refreshTurnMarkers)); // the effects: a dead status (Midi's at 0 hp) defeats without touching the combatant
