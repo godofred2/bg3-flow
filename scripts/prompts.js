@@ -16,6 +16,12 @@ export function registerSockets(s, { startEncounter }) {
     return c.initiative ?? null;
   });
   s.register("startEncounter", (sceneId, groupId) => startEncounter(sceneId, groupId));
+  // Physician's Touch: a player's monk ends a condition on a creature it does not own. Only these statuses, whatever is asked.
+  s.register("endConditions", async (actorUuid, statuses) => {
+    const actor = await fromUuid(actorUuid), ok = (statuses ?? []).filter((x) => ["blinded", "deafened", "paralyzed", "poisoned", "stunned", "dead"].includes(x));
+    const ids = [...(actor?.effects ?? [])].filter((e) => ok.some((x) => e.statuses?.has?.(x))).map((e) => e.id);
+    if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+  });
   s.register("tokenUpdate", async (uuid, update) => { const doc = await fromUuid(uuid); return doc?.update?.(update); }); // light spells: a player lighting a token it does not own
   // Cloud Rune: the holder's owner (or the GM) chooses where the attack goes, 30 s, then Pass. Returns a token uuid or null.
   s.register("cloudRune", async (data) => {
@@ -64,6 +70,7 @@ export const promptInitiative = (userId, combatId, combatantId) => socket.execut
 export const askGmToStart = (sceneId, groupId) => socket.executeAsGM("startEncounter", sceneId, groupId);
 /** Ask the Cloud Rune holder's owner (`userId`), or the GM when nobody owning it is connected. */
 export const promptCloudRune = (userId, data) => (userId ? socket.executeAsUser("cloudRune", userId, data) : socket.executeAsGM("cloudRune", data));
+export const endConditionsAsGm = (actorUuid, statuses) => socket.executeAsGM("endConditions", actorUuid, statuses);
 export const tokenUpdateAsGm = (uuid, update) => socket.executeAsGM("tokenUpdate", uuid, update);
 export const ambientLightAsGm = (sceneId, data) => socket.executeAsGM("createAmbientLight", sceneId, data);
 

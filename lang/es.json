@@ -157,6 +157,15 @@
       "NoTokens": "Selecciona antes las fichas enemigas",
       "Spotted": "¡<b>{enemy}</b> ha visto a <b>{name}</b>!"
     },
+    "Mercy": {
+      "Flurry": "{name} (Ráfaga de golpes)",
+      "HealHint": "Una criatura que tocas recupera tu dado de artes marciales + modificador de Sabiduría. Una acción y 1 ki, o en lugar de un golpe de la Ráfaga sin gastar ki (desde nivel 11, en lugar de cada uno). Desde nivel 6 también puede terminar una enfermedad o un estado: cegado, ensordecido, paralizado, envenenado o aturdido.",
+      "HarmHint": "Al acertar con un golpe desarmado: daño necrótico de tu dado de artes marciales + modificador de Sabiduría por 1 ki, una vez por turno. Desde nivel 6 el objetivo queda además envenenado. Desde nivel 11 es gratis dentro de la Ráfaga.",
+      "NoKi": "{name}: no se ha añadido nada de Mercy. Hace falta un monje de nivel 3 con el rasgo Ki.",
+      "Once": "Hand of Harm: una vez por turno.",
+      "Ask": "¿Qué estado termina en {name}?",
+      "None": "Ninguno"
+    },
     "Zone": {
       "Repeat": "en la zona"
     },

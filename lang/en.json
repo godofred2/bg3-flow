@@ -157,6 +157,15 @@
       "NoTokens": "Select the enemy tokens first",
       "Spotted": "<b>{enemy}</b> spotted <b>{name}</b>!"
     },
+    "Mercy": {
+      "Flurry": "{name} (Flurry of Blows)",
+      "HealHint": "A creature you touch regains your martial arts die + Wisdom modifier. An action and 1 ki, or in place of one strike of Flurry of Blows for no ki (from level 11, in place of each). From level 6 it can also end one disease or one condition: blinded, deafened, paralyzed, poisoned or stunned.",
+      "HarmHint": "When you hit with an unarmed strike: necrotic damage of your martial arts die + Wisdom modifier for 1 ki, once per turn. From level 6 the target is also poisoned. From level 11 it is free within Flurry of Blows.",
+      "NoKi": "{name}: no Way of Mercy added. It takes a level 3 monk with the Ki feature.",
+      "Once": "Hand of Harm: once per turn.",
+      "Ask": "Which condition ends on {name}?",
+      "None": "None"
+    },
     "Zone": {
       "Repeat": "in the area"
     },

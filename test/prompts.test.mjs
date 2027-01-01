@@ -79,14 +79,18 @@ test("rollOrType: roll button returns the skill roll total, use button the typed
   assert.equal(await rollOrType({ actor: null, skill: "ste" }), null);
 });
 
-test("registerSockets registers the four handlers, promptInitiative rolls on the player's client and tokenUpdate updates a token on the GM", async () => {
+test("registerSockets registers its handlers, promptInitiative rolls on the player's client and tokenUpdate updates a token on the GM", async () => {
   const handlers = {};
   registerSockets({ register: (n, fn) => { handlers[n] = fn; } }, { startEncounter: async (s, g) => ["started", s, g] });
-  assert.deepEqual(Object.keys(handlers).sort(), ["cloudRune", "createAmbientLight", "promptInitiative", "startEncounter", "tokenUpdate", "tunnelFighter"]);
+  assert.deepEqual(Object.keys(handlers).sort(), ["cloudRune", "createAmbientLight", "endConditions", "promptInitiative", "startEncounter", "tokenUpdate", "tunnelFighter"]);
   const prevFromUuid = globalThis.fromUuid;
   globalThis.fromUuid = async (u) => u === "Scene.s.Token.t" ? { update: async (x) => ["updated", u, x] } : null;
   assert.deepEqual(await handlers.tokenUpdate("Scene.s.Token.t", { light: { bright: 20 } }), ["updated", "Scene.s.Token.t", { light: { bright: 20 } }]);
   assert.equal(await handlers.tokenUpdate("Scene.s.Token.gone", {}), undefined);
+  const gone = [], effects = [["p", "poisoned"], ["c", "charmed"]].map(([id, s]) => ({ id, statuses: new Set([s]) }));
+  globalThis.fromUuid = async () => ({ effects, deleteEmbeddedDocuments: async (_t, ids) => gone.push(...ids) });
+  await handlers.endConditions("A", ["poisoned", "charmed"]);
+  assert.deepEqual(gone, ["p"]); // only the conditions Physician's Touch ends
   globalThis.fromUuid = prevFromUuid;
   assert.deepEqual(await handlers.startEncounter("scene", "g"), ["started", "scene", "g"]);
   const rolled = [];

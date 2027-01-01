@@ -556,6 +556,14 @@ Result on Eldemar, v0.27.1, 2026-12-28: V0-V4 and V6-V8 pass, no console errors.
 - [ ] Y3. One goblin of the pair defeated: only the other takes the damage. The GM moving the tracker over creatures of another side burns none of them.
 - [ ] Y4. Two players' characters sharing the turn, each pressing End turn: each takes the damage once, when the turn passes.
 
+## 7y. Way of Mercy Monk (v0.28.0)
+
+- [ ] Z1. `api.addMercy(actor)` on a copy of a level 18 monk returns Hand of Healing, Hand of Harm and Hand of Ultimate Mercy; run again, an empty list. Nothing else on the sheet changes.
+- [ ] Z2. Hand of Healing on a wounded ally: 1d10 + Wisdom applied, 1 ki, the action. The Flurry of Blows version: no ki, no action. On a creature at 0 hp, and on the monk.
+- [ ] Z3. On a stunned and poisoned ally: it asks which condition ends, and only that one goes, also when a player heals another player's character.
+- [ ] Z4. Hand of Harm: 1d10 + Wisdom necrotic, 1 ki, the target poisoned until the end of its next turn. A second one in the turn is refused with nothing spent; the next turn it works.
+- [ ] Z5. Hand of Ultimate Mercy on a dead creature: 4d10 + Wisdom hit points, 5 ki, its one use, no longer dead.
+
 ## 8. Report template
 
 ```
