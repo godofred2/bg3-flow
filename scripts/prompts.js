@@ -22,6 +22,33 @@ export function registerSockets(s, { startEncounter }) {
     const ids = [...(actor?.effects ?? [])].filter((e) => ok.some((x) => e.statuses?.has?.(x))).map((e) => e.id);
     if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
   });
+  // feats.js: a yes or no on the reactor's client (30 s, then no), and what the attacker's client may not do to a sheet it does not own.
+  s.register("confirm", async (title, text) => {
+    let timer;
+    const r = await foundry.applications.api.DialogV2.wait({
+      window: { title }, content: `<p>${foundry.utils.escapeHTML(text)}</p>`, rejectClose: false,
+      buttons: [{ action: "yes", label: L("Feats.Yes") }, { action: "no", label: L("Feats.No"), default: true }],
+      render: (ev, dialog) => { timer = setTimeout(() => dialog.close(), 30000); }
+    });
+    clearTimeout(timer);
+    return r === "yes";
+  });
+  s.register("spend", async (actorUuid, itemUuid) => {
+    await globalThis.MidiQOL?.setReactionUsed?.(await fromUuid(actorUuid));
+    const item = itemUuid ? await fromUuid(itemUuid) : null;
+    if (parseInt(item?.system?.uses?.max) > 0) await item.update({ "system.uses.spent": (item.system.uses.spent ?? 0) + 1 });
+  });
+  s.register("moveToken", async (uuid, to, action) => {
+    const doc = await fromUuid(uuid);
+    await doc?.move?.([{ x: to.x, y: to.y, elevation: doc.elevation ?? 0, action }], { showRuler: false });
+  });
+  s.register("prone", async (actorUuid) => (await fromUuid(actorUuid))?.toggleStatusEffect("prone", { active: true }));
+  s.register("shieldSave", async (actorUuid, bonus) => {
+    const actor = await fromUuid(actorUuid), old = [...(actor?.effects ?? [])].filter((e) => e.flags?.[MODULE_ID]?.shieldSave).map((e) => e.id);
+    if (old.length) await actor.deleteEmbeddedDocuments("ActiveEffect", old);
+    if (actor && bonus > 0) await actor.createEmbeddedDocuments("ActiveEffect", [{ name: "Shield Master", img: "icons/svg/shield.svg", transfer: false, duration: { value: 1, units: "rounds" },
+      system: { changes: [{ key: "system.abilities.dex.save.roll.bonus", type: "add", value: `+ ${Number(bonus)}`, priority: 20 }] }, flags: { [MODULE_ID]: { shieldSave: true } } }]);
+  });
   s.register("tokenUpdate", async (uuid, update) => { const doc = await fromUuid(uuid); return doc?.update?.(update); }); // light spells: a player lighting a token it does not own
   // Cloud Rune: the holder's owner (or the GM) chooses where the attack goes, 30 s, then Pass. Returns a token uuid or null.
   s.register("cloudRune", async (data) => {
@@ -70,6 +97,12 @@ export const promptInitiative = (userId, combatId, combatantId) => socket.execut
 export const askGmToStart = (sceneId, groupId) => socket.executeAsGM("startEncounter", sceneId, groupId);
 /** Ask the Cloud Rune holder's owner (`userId`), or the GM when nobody owning it is connected. */
 export const promptCloudRune = (userId, data) => (userId ? socket.executeAsUser("cloudRune", userId, data) : socket.executeAsGM("cloudRune", data));
+/** Ask `userId`, or the GM when nobody owning the actor is connected. */
+export const confirmFor = (userId, title, text) => (userId ? socket.executeAsUser("confirm", userId, title, text) : socket.executeAsGM("confirm", title, text));
+export const spendAsGm = (actorUuid, itemUuid = null) => socket.executeAsGM("spend", actorUuid, itemUuid);
+export const moveAsGm = (uuid, to, action) => socket.executeAsGM("moveToken", uuid, to, action);
+export const proneAsGm = (actorUuid) => socket.executeAsGM("prone", actorUuid);
+export const shieldSaveAsGm = (actorUuid, bonus) => socket.executeAsGM("shieldSave", actorUuid, bonus);
 export const endConditionsAsGm = (actorUuid, statuses) => socket.executeAsGM("endConditions", actorUuid, statuses);
 export const tokenUpdateAsGm = (uuid, update) => socket.executeAsGM("tokenUpdate", uuid, update);
 export const ambientLightAsGm = (sceneId, data) => socket.executeAsGM("createAmbientLight", sceneId, data);

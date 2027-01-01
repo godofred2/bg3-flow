@@ -157,6 +157,19 @@
       "NoTokens": "Selecciona antes las fichas enemigas",
       "Spotted": "¡<b>{enemy}</b> ha visto a <b>{name}</b>!"
     },
+    "Feats": {
+      "Martyr": "{attacker} ataca a {target}. ¿Interpones tu eco?",
+      "MartyrDone": "El eco de {name} se interpone delante de {target}: el ataque de {attacker} va contra el eco.",
+      "Shield": "Has superado la salvación contra {item}. ¿Usas tu reacción para no recibir daño?",
+      "Shove": "Has empujado a {name}.",
+      "ShoveName": "Empujar con el escudo",
+      "Prone": "Derribar",
+      "Push": "Alejar 5 pies",
+      "NoShield": "{name} no lleva un escudo equipado.",
+      "TooBig": "{name} es demasiado grande para empujarlo.",
+      "Yes": "Sí",
+      "No": "No"
+    },
     "Mercy": {
       "Flurry": "{name} (Ráfaga de golpes)",
       "HealHint": "Una criatura que tocas recupera tu dado de artes marciales + modificador de Sabiduría. Una acción y 1 ki, o en lugar de un golpe de la Ráfaga sin gastar ki (desde nivel 11, en lugar de cada uno). Desde nivel 6 también puede terminar una enfermedad o un estado: cegado, ensordecido, paralizado, envenenado o aturdido.",

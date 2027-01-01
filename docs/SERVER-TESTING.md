@@ -564,6 +564,15 @@ Result on Eldemar, v0.27.1, 2026-12-28: V0-V4 and V6-V8 pass, no console errors.
 - [ ] Z4. Hand of Harm: 1d10 + Wisdom necrotic, 1 ki, the target poisoned until the end of its next turn. A second one in the turn is refused with nothing spent; the next turn it works.
 - [ ] Z5. Hand of Ultimate Mercy on a dead creature: 4d10 + Wisdom hit points, 5 ki, its one use, no longer dead.
 
+## 7z. Shadow Martyr, Shield Master, Grudge-Bearer (v0.29.0)
+
+- [ ] S1. Shadow Martyr: an enemy attacks an ally while the echo stands elsewhere. The knight's owner is asked before the roll; on Yes the echo moves next to the ally and the attack is rolled against the echo's AC, its use and the reaction spent. On No nothing changes. Not asked for an attack on the knight, by an ally, or with the reaction or the use gone.
+- [ ] S2. The echo destroyed by that attack: Reclaim Potential is offered, no error.
+- [ ] S3. `api.addFeats(actor, { foe: "undead" })` on a copy returns what it touched; run again, an empty list.
+- [ ] S4. Grudge-Bearer: advantage against an undead in round 1, none in round 2 or against another kind. An undead's opportunity attack against them is at disadvantage; its attacks on its own turn and legendary ones are not.
+- [ ] S5. Shield Master with a shield equipped: a single-target Dexterity save shows the shield's bonus, and the passing effect is gone afterwards; an area save does not get it. A passed save for half damage offers the reaction, and the damage is 0; a failed one is not offered.
+- [ ] S6. Shove with the shield: bonus action, contested roll; prone, or 5 ft away. Without a shield it only warns.
+
 ## 8. Report template
 
 ```

@@ -157,6 +157,19 @@
       "NoTokens": "Select the enemy tokens first",
       "Spotted": "<b>{enemy}</b> spotted <b>{name}</b>!"
     },
+    "Feats": {
+      "Martyr": "{attacker} attacks {target}. Throw your echo in front of the attack?",
+      "MartyrDone": "{name}'s echo steps in front of {target}: {attacker}'s attack goes to the echo.",
+      "Shield": "You passed the save against {item}. Use your reaction to take no damage?",
+      "Shove": "You shoved {name}.",
+      "ShoveName": "Shove with the shield",
+      "Prone": "Knock prone",
+      "Push": "Push 5 ft away",
+      "NoShield": "{name} has no shield equipped.",
+      "TooBig": "{name} is too big to shove.",
+      "Yes": "Yes",
+      "No": "No"
+    },
     "Mercy": {
       "Flurry": "{name} (Flurry of Blows)",
       "HealHint": "A creature you touch regains your martial arts die + Wisdom modifier. An action and 1 ki, or in place of one strike of Flurry of Blows for no ki (from level 11, in place of each). From level 6 it can also end one disease or one condition: blinded, deafened, paralyzed, poisoned or stunned.",

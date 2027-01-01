@@ -15,6 +15,7 @@ import { registerRites } from "./rites.js";
 import { registerDmRoll } from "./dmroll.js";
 import { registerSpiritual } from "./spiritual.js";
 import { registerMercy, addMercy } from "./mercy.js";
+import { registerFeats, addFeats } from "./feats.js";
 
 export const MODULE_ID = "bg3-flow";
 
@@ -112,6 +113,7 @@ Hooks.once("ready", () => {
   registerDmRoll();
   registerSpiritual();
   registerMercy();
-  game.modules.get(MODULE_ID).api = { toggleDash, startEncounter, markEncounter, runTurn, addMercy };
+  registerFeats();
+  game.modules.get(MODULE_ID).api = { toggleDash, startEncounter, markEncounter, runTurn, addMercy, addFeats };
   log(`v${game.modules.get(MODULE_ID)?.version} ready`);
 });
